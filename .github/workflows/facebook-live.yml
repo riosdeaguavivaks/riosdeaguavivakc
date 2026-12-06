@@ -1,3 +1,4 @@
+
 name: RAV Facebook LIVE detector
 
 on:
@@ -16,8 +17,12 @@ concurrency:
 jobs:
   detect:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+
       - name: Check Sunday window in Kansas City
         id: window
         shell: bash
@@ -33,19 +38,50 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f"run={'true' if enabled else 'false'}\n")
           PYCODE
+
       - name: Detect Facebook LIVE
         if: steps.window.outputs.run == 'true'
         env:
           FB_TOKEN: ${{ secrets.FB_TOKEN }}
         run: python3 scripts/detect_facebook_live.py
+
       - name: Save Facebook status
         if: steps.window.outputs.run == 'true'
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add facebook-live.json
-          if ! git diff --cached --quiet; then
+
+          # Preserve the newly detected Facebook status.
+          STATUS_FILE=$(mktemp)
+          cp facebook-live.json "$STATUS_FILE"
+          trap 'rm -f "$STATUS_FILE"' EXIT
+
+          # Retry safely if another workflow updates main.
+          for attempt in 1 2 3 4 5; do
+            echo "Save attempt $attempt of 5"
+
+            git fetch origin main
+            git reset --hard origin/main
+
+            cp "$STATUS_FILE" facebook-live.json
+            git add facebook-live.json
+
+            if git diff --cached --quiet; then
+              echo "Facebook status is already up to date."
+              exit 0
+            fi
+
             git commit -m "Update Facebook LIVE status"
-            git pull --rebase
-            git push
-          fi
+
+            if git push origin HEAD:main; then
+              echo "Facebook LIVE status saved successfully."
+              exit 0
+            fi
+
+            echo "Push failed. Retrying..."
+            sleep $((attempt * 2))
+          done
+
+          echo "::error::Unable to save Facebook LIVE status after 5 attempts."
+          exit 1
