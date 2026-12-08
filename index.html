@@ -4207,18 +4207,18 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
 </section>
 
 <!-- RAV: EVENTOS CON REGISTRACIÓN - sección independiente -->
-<section class="rav-register-events" id="eventos-con-registro" aria-label="Eventos con registración" style="display:block">
+<section class="rav-register-events" id="eventos-con-registro" aria-label="Eventos con registración" hidden style="display:none">
   <div class="rav-register-heading">
     <span class="rav-register-overline" id="ravRegOverline">INSCRIPCIONES ABIERTAS</span>
     <h2 id="ravRegHeading">EVENTOS CON <span>REGISTRACIÓN</span></h2>
     <p id="ravRegIntro">Selecciona un evento y registra tu participación.</p>
   </div>
   <div class="rav-register-frame" id="ravRegisterFrame" aria-live="polite">
-    <div class="rav-register-picture"><img id="ravRegImage" src="https://drive.google.com/thumbnail?id=1zdLjEtqPNcWofLxUiaJqGj_3GV5NxFH2&sz=w1600" alt="CONFERENCIA DE LIDERAZGO CELULAR" loading="lazy"></div>
+    <div class="rav-register-picture"><img id="ravRegImage" src="conferencia-liderazgo-enero-2027.webp" alt="CONFERENCIA DE LIDERAZGO CELULAR" loading="lazy"></div>
     <div class="rav-register-info">
       <div class="rav-register-kicker" id="ravRegKicker">CAPACITACIÓN DE LÍDERES</div>
       <h3 id="ravRegName">CONFERENCIA DE LIDERAZGO CELULAR</h3>
-      <p id="ravRegDescription">Regístrate para la Conferencia de Liderazgo Celular.</p>
+      <p id="ravRegDescription">Sábado 9 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.</p>
       <a class="rav-register-cta" id="ravRegLink" href="#registro-liderazgo" target="_blank" rel="noopener noreferrer">🔥 REGÍSTRATE AQUÍ ↗</a>
       <div class="rav-register-nav" id="ravRegNav" aria-label="Cambiar evento de registración" hidden>
         <button type="button" id="ravRegPrev" aria-label="Evento anterior">❮</button>
@@ -5828,6 +5828,10 @@ function updateEventFlyersLanguage(){
 
 function eventIsCurrent(event){
   if(event.active === false) return false;
+  if(event.fechaHoraFin || event.flyerNombre==='conferencia-liderazgo-enero-2027.webp'){
+    const end=Date.parse(event.fechaHoraFin || '2027-01-09T11:00:00-06:00');
+    return Number.isFinite(end)&&Date.now()<end;
+  }
   if(!event.fechaFin) return true;
 
   // fechaFin se interpreta como el último día visible.
@@ -5877,6 +5881,7 @@ async function loadRepositoryEvents(){
 
       const slide=document.createElement("div");
       slide.className="event-slide";
+      slide.ravEvent=event;
 
       const img=document.createElement("img");
       img.dataset.srcEs=event.imagen || "";
@@ -5899,6 +5904,7 @@ async function loadRepositoryEvents(){
 
 function initializeEventSlider(){
   const slides=getEventSlides(),noEvents=document.getElementById("eventNoEvents"),dots=document.getElementById("eventDots"),prev=document.getElementById("eventPrev"),next=document.getElementById("eventNext");
+  clearInterval(eventTimer);eventTimer=null;
   dots.innerHTML="";
   if(slides.length===0){noEvents.style.display="flex";prev.style.display="none";next.style.display="none";return;}
   noEvents.style.display="none";
@@ -5920,7 +5926,21 @@ eventSliderEl.addEventListener("touchend",e=>{const dx=e.changedTouches[0].scree
 function openEventModal(src){document.getElementById("eventModalImage").src=src;document.getElementById("eventModal").classList.add("open");}
 function closeEventModal(){document.getElementById("eventModal").classList.remove("open");document.getElementById("eventModalImage").src="";}
 
+function ravExpireEventSlides(){
+  let changed=false;
+  for(const slide of getEventSlides()){
+    if(slide.ravEvent&&!eventIsCurrent(slide.ravEvent)){
+      const modalImg=document.getElementById('eventModalImage');
+      const img=slide.querySelector('img');
+      if(modalImg&&img&&modalImg.src===img.src)closeEventModal();
+      slide.remove();changed=true;
+    }
+  }
+  if(changed)initializeEventSlider();
+}
 loadRepositoryEvents();
+setInterval(ravExpireEventSlides,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ravExpireEventSlides();});
 
 </script>
 
@@ -5996,15 +6016,44 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLegal();closeE
 */
 const RAV_EVENT_REGISTRATION = {
   active:true,
+  opensAt:"2026-12-07T00:00:00-06:00",
+  closesAt:"2027-01-09T11:00:00-06:00",
   nameEs:"Conferencia Liderazgo Celular",
   nameEn:"Life Group Leadership Conference",
-  flyerEs:"https://drive.google.com/thumbnail?id=1zdLjEtqPNcWofLxUiaJqGj_3GV5NxFH2&sz=w1600",
-  flyerEn:"https://drive.google.com/thumbnail?id=1Jg--o_DjWxkbrdM8LPHRsLnk6hhBzF_y&sz=w1600",
+  flyerEs:"conferencia-liderazgo-enero-2027.webp",
+  flyerEn:"conferencia-liderazgo-enero-2027.webp",
   pricePerPerson:10,
   venmoUrl:"https://account.venmo.com/u/RiosDeAguaViva-ApostolicChurch"
 };
 
 let ravRegistrationPeople=[""];
+let ravRegRequestId=null;
+function ravRegistrationIsOpen(){const c=RAV_EVENT_REGISTRATION,t=Date.now();return c.active&&t>=Date.parse(c.opensAt)&&t<Date.parse(c.closesAt);}
+const ravRegistrationEndpoint="https://script.google.com/macros/s/AKfycbwoaNdvQc8n94SHUtYbm5D_lAPo6fV1RZT6bS4k1_KqfxpBxeRkVu4h374FnIWWqQeZig/exec";
+let ravRegBridge=null;
+function ravRegistrationRpc(payload){
+  if(!ravRegBridge){
+    const nonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+    const iframe=document.createElement('iframe');iframe.hidden=true;iframe.title='RAV registration connection';
+    const state={iframe,nonce,source:null,origin:null,pending:new Map()};ravRegBridge=state;
+    state.ready=new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>{reject(new Error('Connection unavailable'));iframe.remove();ravRegBridge=null;},20000);
+      state.listener=e=>{
+        const d=e.data;if(!d||d.channel!=='rav-registration-2027'||d.nonce!==nonce)return;
+        let u;try{u=new URL(e.origin);}catch(_){return;}
+        if(u.protocol!=='https:'||!(u.hostname==='script.google.com'||u.hostname.endsWith('.googleusercontent.com')))return;
+        if(d.type==='ready'&&!state.source){state.source=e.source;state.origin=e.origin;clearTimeout(timeout);resolve(state);return;}
+        if(e.source!==state.source||e.origin!==state.origin)return;
+        const p=state.pending.get(d.requestId);if(!p)return;clearTimeout(p.timer);state.pending.delete(d.requestId);d.ok?p.resolve(d.result):p.reject(new Error('Registration connection failed'));
+      };window.addEventListener('message',state.listener);
+      iframe.src=ravRegistrationEndpoint+'?registrationBridge=1&nonce='+nonce+'&origin='+encodeURIComponent(location.origin);document.body.appendChild(iframe);
+    });
+  }
+  return ravRegBridge.ready.then(state=>new Promise((resolve,reject)=>{
+    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');const timer=setTimeout(()=>{state.pending.delete(requestId);reject(new Error('Confirmation timeout'));},60000);
+    state.pending.set(requestId,{resolve,reject,timer});state.source.postMessage({channel:'rav-registration-2027',nonce:state.nonce,requestId,payload},state.origin);
+  }));
+}
 
 function registrationLang(){return window.ravSiteLanguage||'es';}
 
@@ -6014,7 +6063,7 @@ function updateRegistrationButton(){
   const main=document.getElementById('registrationButtonMain');
   const sub=document.getElementById('registrationButtonSub');
   if(!btn||!main||!sub)return;
-  if(cfg.active){
+  if(ravRegistrationIsOpen()){
     main.textContent=es?'REGÍSTRATE AQUÍ':'REGISTER HERE';
     sub.textContent=es?'Para nuestro próximo evento':'For our upcoming event';
     btn.classList.add('event-active');
@@ -6028,6 +6077,7 @@ function updateRegistrationButton(){
 function openEventRegistration(){
   document.getElementById('eventRegistrationModal').classList.add('open');
   ravRegistrationPeople=[""];
+  ravRegRequestId=null;
   renderEventRegistration();
 }
 function closeEventRegistration(){document.getElementById('eventRegistrationModal').classList.remove('open');}
@@ -6035,7 +6085,7 @@ function closeEventRegistration(){document.getElementById('eventRegistrationModa
 function renderEventRegistration(){
   const es=registrationLang()==='es', cfg=RAV_EVENT_REGISTRATION;
   const box=document.getElementById('eventRegistrationContent');
-  if(!cfg.active){
+  if(!ravRegistrationIsOpen()){
     box.innerHTML=`<div class="reg-no-event">
       <div class="icon">📅</div>
       <h2 id="eventRegistrationTitle">${es?'Registro de Eventos':'Event Registration'}</h2>
@@ -6045,14 +6095,15 @@ function renderEventRegistration(){
   }
   const eventName=es?cfg.nameEs:cfg.nameEn;
   box.innerHTML=`<div class="reg-event-hero">
-      <img onerror="this.onerror=null;this.src='conferencia-liderazgo-celular.jpg'" src="${es?(cfg.flyerEs||'conferencia-liderazgo-celular.jpg'):(cfg.flyerEn||cfg.flyerEs||'conferencia-liderazgo-celular.jpg')}" alt="${es?'Conferencia de Liderazgo Celular':'Life Group Leadership Conference'}">
+      <img onerror="this.onerror=null;this.src='conferencia-liderazgo-enero-2027.webp'" src="${es?(cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp'):(cfg.flyerEn||cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp')}" alt="${es?'Conferencia de Liderazgo Celular':'Life Group Leadership Conference'}">
     </div>
     <div class="reg-form-shell">
+    <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 9 de enero de 2027 · 9:00 AM':'Saturday, January 9, 2027 · 9:00 AM'}<br>${es?'Inscripciones hasta las 11:00 AM (hora de Kansas City)':'Registration closes at 11:00 AM (Kansas City time)'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
     <form class="rav-form" id="eventRegistrationForm" onsubmit="submitEventRegistration(event)">
       <div class="rav-grid">
         <input class="rav-full" name="responsable" placeholder="${es?'Nombre completo del responsable *':'Responsible person full name *'}" required>
         <input type="tel" name="telefono" placeholder="${es?'Teléfono *':'Phone *'}" required>
-        <input type="email" name="email" placeholder="${es?'Correo electrónico':'Email'}">
+        <input type="email" name="email" placeholder="${es?'Correo electrónico *':'Email *'}" required>
       </div>
       <div class="reg-section">${es?'Personas a registrar':'People to register'}</div>
       <div id="registrationPeople"></div>
@@ -6090,11 +6141,11 @@ function renderRegistrationPeople(){
   const wrap=document.getElementById('registrationPeople'); if(!wrap)return;
   wrap.innerHTML=ravRegistrationPeople.map((name,i)=>`
     <div class="reg-person-row">
-      <input value="${String(name).replace(/"/g,'&quot;')}" oninput="ravRegistrationPeople[${i}]=this.value;updateRegistrationSummary()" placeholder="${es?'Nombre completo de la persona':'Person full name'} ${i+1} *" required>
+      <input value="${String(name).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}" oninput="ravRegistrationPeople[${i}]=this.value;updateRegistrationSummary()" placeholder="${es?'Nombre completo de la persona':'Person full name'} ${i+1} *" required>
       ${ravRegistrationPeople.length>1?`<button type="button" onclick="removeRegistrationPerson(${i})">${es?'Quitar':'Remove'}</button>`:''}
     </div>`).join('');
 }
-function addRegistrationPerson(){ravRegistrationPeople.push("");renderRegistrationPeople();updateRegistrationSummary();}
+function addRegistrationPerson(){if(ravRegistrationPeople.length>=60)return;ravRegistrationPeople.push("");renderRegistrationPeople();updateRegistrationSummary();}
 function removeRegistrationPerson(i){ravRegistrationPeople.splice(i,1);renderRegistrationPeople();updateRegistrationSummary();}
 
 function updateRegistrationSummary(){
@@ -6120,6 +6171,7 @@ async function submitEventRegistration(e){
   e.preventDefault();
   const es=registrationLang()==='es', form=e.target;
   const status=form.querySelector('.rav-status'), btn=form.querySelector('.rav-submit');
+  if(!ravRegistrationIsOpen()){status.textContent=es?'El registro está cerrado.':'Registration is closed.';return;}
   const names=ravRegistrationPeople.map(x=>x.trim()).filter(Boolean);
   if(names.length!==ravRegistrationPeople.length){
     status.textContent=es?'Escriba el nombre de cada persona que desea registrar.':'Enter the name of every person you want to register.';
@@ -6129,9 +6181,10 @@ async function submitEventRegistration(e){
   const payment=fd.get('metodoPago')||'';
   if(!payment){status.textContent=es?'Seleccione Cash o Venmo.':'Select Cash or Venmo.';return;}
   const eventName=es?cfg.nameEs:cfg.nameEn;
-  const groupId='RAV-'+Date.now().toString().slice(-8);
+  const groupId=ravRegRequestId||(ravRegRequestId='LC27-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase());
   const payload={
     tipo:'registro_evento',
+    edicion:'2027-01-09',
     idioma:es?'Español':'English',
     idRegistro:groupId,
     evento:eventName,
@@ -6148,14 +6201,24 @@ async function submitEventRegistration(e){
   };
   btn.disabled=true; const original=btn.textContent; btn.textContent=es?'Enviando...':'Sending...'; status.textContent='';
   try{
-    await fetch("https://script.google.com/macros/s/AKfycbwoaNdvQc8n94SHUtYbm5D_lAPo6fV1RZT6bS4k1_KqfxpBxeRkVu4h374FnIWWqQeZig/exec",{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-    form.innerHTML=`<div style="padding:18px 4px;line-height:1.65"><strong>${es?'¡Registro enviado!':'Registration submitted!'}</strong><br>${es?'Número de registro':'Registration number'}: <strong>${groupId}</strong><br>${es?'Personas':'People'}: <strong>${names.length}</strong><br>${es?'Método de pago':'Payment method'}: <strong>${payment}</strong></div>`;
-  }catch(err){status.textContent=es?'No se pudo enviar. Inténtalo nuevamente.':'Unable to send. Please try again.';}
+    const result=await ravRegistrationRpc(payload);
+    if(!result||!result.ok){status.textContent=es?'No se guardó el registro. Verifica los datos o contacta al encargado.':'Registration was not saved. Check your details or contact the organizer.';return;}
+    form.innerHTML=`<div style="padding:18px 4px;line-height:1.65"><strong>${es?'¡Registro guardado!':'Registration saved!'}</strong><br>${es?'Número de registro':'Registration number'}: <strong>${groupId}</strong><br>${es?'Personas':'People'}: <strong>${names.length}</strong><br>${es?'Método de pago':'Payment method'}: <strong>${payment}</strong><br>${result.confirmacionEnviada?(es?'Correo de confirmación enviado.':'Confirmation email sent.'):(es?'Guarda tu número de registro. El correo no está confirmado.':'Save your registration number. Email delivery is not confirmed.')}</div>`;
+  }catch(err){status.textContent=es?'No se pudo verificar el registro. Reintenta sin cambiar los datos ni cerrar el formulario.':'Unable to verify registration. Retry without changing details or closing this form.';}
   finally{if(btn.isConnected){btn.disabled=false;btn.textContent=original;}}
 }
 
 document.getElementById('eventRegistrationModal').addEventListener('click',e=>{if(e.target.id==='eventRegistrationModal')closeEventRegistration();});
-document.addEventListener('DOMContentLoaded',updateRegistrationButton);
+document.addEventListener('DOMContentLoaded',()=>{
+  let wasOpen=ravRegistrationIsOpen();updateRegistrationButton();
+  function syncRegistrationDeadline(){
+    const open=ravRegistrationIsOpen();if(open===wasOpen)return;wasOpen=open;
+    updateRegistrationButton();ravRenderPublicRegistrations();
+    if(!open){ravCloseRegistrationChooser();const box=document.getElementById('eventRegistrationContent');if(box){const hero=box.querySelector('.reg-event-hero');if(hero)hero.remove();if(box.querySelector('#eventRegistrationForm .rav-submit:not(:disabled)'))renderEventRegistration();}}
+  }
+  setInterval(syncRegistrationDeadline,1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncRegistrationDeadline();});
+});
 </script>
 
 <script id="rav-form-script">
@@ -6476,7 +6539,8 @@ document.addEventListener('DOMContentLoaded',function(){
         .filter(Boolean);
 
       const signature=eventImages.join('|');
-      if(!eventImages.length || signature===lastSignature) return;
+      if(signature===lastSignature) return;
+      if(!eventImages.length){lastSignature='';clearInterval(previewTimer);eventsCard.style.removeProperty('--event-bg');eventsCard.classList.remove('event-fade');return;}
       lastSignature=signature;
       previewIndex=0;
       clearInterval(previewTimer);
@@ -6488,6 +6552,7 @@ document.addEventListener('DOMContentLoaded',function(){
         previewTimer=setInterval(()=>{
           eventsCard.classList.add('event-fade');
           setTimeout(()=>{
+            if(lastSignature!==signature)return;
             previewIndex=(previewIndex+1)%eventImages.length;
             eventsCard.style.setProperty('--event-bg',`url(\"${eventImages[previewIndex]}\")`);
             eventsCard.classList.remove('event-fade');
@@ -7416,44 +7481,19 @@ const RAV_PUBLIC_REGISTRATIONS = [
     titleEs: 'CONFERENCIA DE LIDERAZGO CELULAR',
     titleEn: 'LIFE GROUP LEADERSHIP CONFERENCE',
     labelEs: 'CAPACITACIÓN DE LÍDERES', labelEn: 'LIFE GROUP LEADERSHIP TRAINING',
-    descriptionEs: 'Regístrate para la Conferencia de Liderazgo Celular.',
-    descriptionEn: 'Register for the Life Group Leadership Conference.',
-    imageEs: 'https://drive.google.com/thumbnail?id=1zdLjEtqPNcWofLxUiaJqGj_3GV5NxFH2&sz=w1600',
-    imageEn: 'https://drive.google.com/thumbnail?id=1Jg--o_DjWxkbrdM8LPHRsLnk6hhBzF_y&sz=w1600',
+    descriptionEs: 'Sábado 9 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.',
+    descriptionEn: 'Saturday, January 9, 2027 · 9:00 AM · RAV Church. Register to attend.',
+    imageEs: 'conferencia-liderazgo-enero-2027.webp',
+    imageEn: 'conferencia-liderazgo-enero-2027.webp',
     url: '#registro-liderazgo',
-    endDate: '2026-10-31'
+    endDate: '2027-01-09T11:00:00-06:00'
   }
 ];
 // Compartir los flyers ES/EN del carrusel oficial de Próximos Eventos.
 // No inventamos nombres de archivos: ambos carruseles usan eventos.json.
-async function ravSyncRegistrationFlyersFromEvents(){
-  try{
-    const response=await fetch(EVENTS_JSON+'?v='+Date.now(),{cache:'no-store'});
-    if(!response.ok)throw new Error('No se pudo consultar eventos.json');
-    const data=await response.json();
-    if(!Array.isArray(data))return;
-    const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    const liderazgo=data.find(e=>/liderazgo\s+celular|cell\s+leadership/.test(normalize([e.tituloEs,e.tituloEn,e.flyerNombre].join(' '))));
-    [[RAV_PUBLIC_REGISTRATIONS[0],liderazgo]].forEach(([target,source])=>{
-      if(!source)return;
-      if(source.imagen)target.imageEs=source.imagen;
-      if(source.imagenEn)target.imageEn=source.imagenEn;
-      else if(source.imagen)target.imageEn=source.imagen;
-    });
-    ravRenderPublicRegistrations();
-  }catch(error){console.warn('RAV: no se pudieron sincronizar flyers de registración',error);}
-}
 let ravPublicRegistrationIndex=0;
 let ravPublicRegistrationTimer=null;
-function ravActivePublicRegistrations(){
-  const today=new Date();today.setHours(0,0,0,0);
-  return RAV_PUBLIC_REGISTRATIONS.filter(ev=>{
-    if(!ev.endDate)return true;
-    const a=ev.endDate.split('-').map(Number);
-    if(a.length!==3 || a.some(x=>!Number.isFinite(x))) return false;
-    return today<=new Date(a[0],a[1]-1,a[2],23,59,59);
-  });
-}
+function ravActivePublicRegistrations(){return ravRegistrationIsOpen()?RAV_PUBLIC_REGISTRATIONS:[];}
 function ravRenderPublicRegistrations(){
   const es=(window.ravSiteLanguage||'es')!=='en';
   const events=ravActivePublicRegistrations();
@@ -7527,16 +7567,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   frame?.addEventListener('click',(e)=>{
     if(e.target.closest('#ravRegNav'))return;
     if(e.target.closest('#ravRegLink'))e.preventDefault();
-    ravOpenRegistrationChooser();
+    if(ravActivePublicRegistrations().length===1)openEventRegistration();else ravOpenRegistrationChooser();
   });
   frame?.setAttribute('tabindex','0');frame?.setAttribute('role','button');
-  frame?.addEventListener('keydown',e=>{if(e.target===frame&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ravOpenRegistrationChooser();}});
+  frame?.addEventListener('keydown',e=>{if(e.target===frame&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(ravActivePublicRegistrations().length===1)openEventRegistration();else ravOpenRegistrationChooser();}});
   document.getElementById('ravRegChoice')?.addEventListener('click',e=>{if(e.target.id==='ravRegChoice')ravCloseRegistrationChooser();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('ravRegChoice')?.hidden)ravCloseRegistrationChooser();});
   document.getElementById('ravRegPrev')?.addEventListener('click',()=>{ravPublicRegistrationIndex--;ravRenderPublicRegistrations();});
   document.getElementById('ravRegNext')?.addEventListener('click',()=>{ravPublicRegistrationIndex++;ravRenderPublicRegistrations();});
   ravRenderPublicRegistrations();
-  ravSyncRegistrationFlyersFromEvents();
 });
 </script>
 

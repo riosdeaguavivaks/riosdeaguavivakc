@@ -1,4 +1,3 @@
-
 [
   {
     "tituloEs": "Celebremos la SANTA CENA",
@@ -64,5 +63,17 @@
     "imagenEn": "https://drive.google.com/thumbnail?id=12tctXQf9k0bZaePnY17MDi7YRaRCrEhT&sz=w1600",
     "flyerNombreEn": "lifegroup-celebration-en.jpeg",
     "flyerFileIdEn": "12tctXQf9k0bZaePnY17MDi7YRaRCrEhT"
+  },
+  {
+    "tituloEs": "Conferencia de Liderazgo Celular",
+    "tituloEn": "Life Group Leadership Conference",
+    "fechaInicio": "2027-01-09",
+    "fechaFin": "2027-01-09",
+    "active": true,
+    "imagen": "conferencia-liderazgo-enero-2027.webp",
+    "imagenEn": "conferencia-liderazgo-enero-2027.webp",
+    "flyerNombre": "conferencia-liderazgo-enero-2027.webp",
+    "flyerNombreEn": "conferencia-liderazgo-enero-2027.webp",
+    "fechaHoraFin": "2027-01-09T11:00:00-06:00"
   }
 ]
