@@ -6098,7 +6098,7 @@ function renderEventRegistration(){
       <img onerror="this.onerror=null;this.src='conferencia-liderazgo-enero-2027.webp'" src="${es?(cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp'):(cfg.flyerEn||cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp')}" alt="${es?'Conferencia de Liderazgo Celular':'Life Group Leadership Conference'}">
     </div>
     <div class="reg-form-shell">
-    <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 9 de enero de 2027 · 9:00 AM':'Saturday, January 9, 2027 · 9:00 AM'}<br>${es?'Inscripciones hasta las 11:00 AM (hora de Kansas City)':'Registration closes at 11:00 AM (Kansas City time)'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
+    <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 9 de enero de 2027 · 9:00 AM':'Saturday, January 9, 2027 · 9:00 AM'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
     <form class="rav-form" id="eventRegistrationForm" onsubmit="submitEventRegistration(event)">
       <div class="rav-grid">
         <input class="rav-full" name="responsable" placeholder="${es?'Nombre completo del responsable *':'Responsible person full name *'}" required>
@@ -6116,12 +6116,12 @@ function renderEventRegistration(){
       </div>
       <div id="registrationCash" class="reg-venmo" role="note" aria-live="polite">
         <strong>${es?'💵 Pago en efectivo':'💵 Cash Payment'}</strong>
-        <p style="margin-top:9px;line-height:1.65">${es?'Puede realizar su pago directamente con la persona encargada del evento. También puede solicitar un sobre a uno de nuestros ujieres. Escriba claramente en el sobre su nombre completo, el nombre del evento y el concepto del pago; coloque el efectivo dentro y deposite el sobre en uno de los buzones de nuestra iglesia.':'You may pay directly to the person in charge of the event. Alternatively, request an envelope from one of our ushers. Clearly write your full name, the event name, and the purpose of your payment on the envelope; place your cash inside and deposit the envelope in one of our church’s designated offering boxes.'}</p>
+        <p style="margin-top:9px;line-height:1.65">${es?'Si prefiere pagar en efectivo, solicite un sobre a uno de nuestros ujieres. Complete todos los datos solicitados en el sobre e indique claramente que el pago corresponde a la Conferencia de Liderazgo Celular. Coloque el dinero dentro del sobre y entréguelo directamente a uno de nuestros ujieres.':'If you prefer to pay in cash, request an envelope from one of our ushers. Fill in all the requested information on the envelope and clearly indicate that the payment is for the Life Group Leadership Conference. Place the cash inside the envelope and hand it directly to one of our ushers.'}</p>
         <p style="margin-top:9px;line-height:1.6;font-weight:800">${es?'Importante: Su registración permanecerá pendiente de pago hasta que recibamos y confirmemos el efectivo.':'Important: Your registration will remain pending payment until we receive and confirm your cash payment.'}</p>
       </div>
       <div id="registrationVenmo" class="reg-venmo">
         <strong>${es?'Pago por Venmo':'Venmo payment'}</strong>
-        <div style="margin-top:7px">${es?'En los detalles de su pago escriba exactamente:':'In your payment details, write exactly:'}</div>
+        <div style="margin-top:7px">${es?'Al realizar su pago por Venmo, indique claramente en la nota del pago que corresponde a la inscripción de la Conferencia de Liderazgo Celular. Para facilitar la identificación de su pago, utilice el siguiente concepto:':'When paying through Venmo, clearly indicate in the payment note that your payment is for registration for the Life Group Leadership Conference. To help us identify your payment, use the following payment note:'}</div>
         <div class="reg-venmo-detail" id="registrationVenmoDetail"></div>
         <a href="${cfg.venmoUrl}" onclick="return openRavVenmo(event, this.href);" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;font-weight:900;color:#063f92">${es?'Abrir Venmo':'Open Venmo'}</a>
       </div>
