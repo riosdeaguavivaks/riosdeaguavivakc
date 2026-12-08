@@ -6369,7 +6369,9 @@ document.getElementById('ravFormModal').addEventListener('click',e=>{if(e.target
 // Si el visitante cambia ES/EN manualmente, se recuerda su elección en este dispositivo.
 const ravSavedLanguage = localStorage.getItem('ravLanguage');
 const ravDeviceLanguage = ((navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase();
-window.ravSiteLanguage = ravSavedLanguage || (ravDeviceLanguage.startsWith('en') ? 'en' : 'es');
+const ravRegistrationLinkParams = new URLSearchParams(window.location.search);
+const ravRegistrationLinkLanguage = ravRegistrationLinkParams.get('abrir') === 'registro' && ['es','en'].includes(ravRegistrationLinkParams.get('lang')) ? ravRegistrationLinkParams.get('lang') : null;
+window.ravSiteLanguage = ravRegistrationLinkLanguage || ravSavedLanguage || (ravDeviceLanguage.startsWith('en') ? 'en' : 'es');
 const RAV_TRANSLATIONS = {
   'APOSTOLIC CHURCH':['IGLESIA APOSTÓLICA','APOSTOLIC CHURCH'],
   'EXISTIMOS PARA ADORAR A DIOS POR LO QUE ÉL ES, CRECIENDO UNIDOS A TRAVÉS DE SU PALABRA, PARA QUE, CONVIVIENDO JUNTOS EN SANTIDAD, ATRAIGAMOS A LOS PERDIDOS A CRISTO Y ASÍ EQUIPARLES PARA EL MINISTERIO DE VIDA.':['EXISTIMOS PARA ADORAR A DIOS POR LO QUE ÉL ES, CRECIENDO UNIDOS A TRAVÉS DE SU PALABRA, PARA QUE, CONVIVIENDO JUNTOS EN SANTIDAD, ATRAIGAMOS A LOS PERDIDOS A CRISTO Y ASÍ EQUIPARLES PARA EL MINISTERIO DE VIDA.','WE EXIST TO WORSHIP GOD FOR WHO HE IS, GROWING TOGETHER THROUGH HIS WORD, SO THAT, LIVING TOGETHER IN HOLINESS, WE MAY DRAW THE LOST TO CHRIST AND EQUIP THEM FOR THE MINISTRY OF LIFE.'],
