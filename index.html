@@ -6109,8 +6109,8 @@ function renderEventRegistration(){
 
       <div class="reg-section">${es?'Método de pago *':'Payment method *'}</div>
       <div class="reg-payments">
-        <label><input type="radio" name="metodoPago" value="Cash" required onchange="updateRegistrationSummary()"> 💵 Cash</label>
-        <label><input type="radio" name="metodoPago" value="Venmo" required onchange="updateRegistrationSummary()"> 💙 Venmo</label>
+        <label><input type="radio" name="metodoPago" value="Cash" required onchange="updateRegistrationSummary()" onclick="ravRegistrationPaymentSelected(this)"> 💵 Cash</label>
+        <label><input type="radio" name="metodoPago" value="Venmo" required onchange="updateRegistrationSummary()" onclick="ravRegistrationPaymentSelected(this)"> 💙 Venmo</label>
       </div>
       <p id="ravPaymentRequiredNotice" role="status" aria-live="polite" style="margin:8px 0 12px;color:#ffda69;font-weight:900;text-align:center">${es?'⚠ Seleccione Cash o Venmo para habilitar ENVIAR REGISTRO.':'⚠ Select Cash or Venmo to enable SUBMIT REGISTRATION.'}</p>
       <div id="registrationCash" class="reg-venmo" role="note" aria-live="polite">
@@ -6122,7 +6122,6 @@ function renderEventRegistration(){
         <strong>${es?'Pago por Venmo':'Venmo payment'}</strong>
         <div style="margin-top:7px">${es?'Al realizar su pago por Venmo, indique claramente en la nota del pago que corresponde a la inscripción de la Conferencia de Liderazgo Celular. Para facilitar la identificación de su pago, utilice el siguiente concepto:':'When paying through Venmo, clearly indicate in the payment note that your payment is for registration for the Life Group Leadership Conference. To help us identify your payment, use the following payment note:'}</div>
         <div class="reg-venmo-detail" id="registrationVenmoDetail"></div>
-        <a href="${cfg.venmoUrl}" onclick="return openRavVenmo(event, this.href);" style="display:inline-block;margin-top:10px;font-weight:900;color:#063f92">${es?'Abrir Venmo':'Open Venmo'}</a>
       </div>
       <div class="reg-summary" id="registrationSummary"></div>
       <div style="margin-top:14px">
@@ -6146,6 +6145,34 @@ function renderRegistrationPeople(){
 }
 function addRegistrationPerson(){if(ravRegistrationPeople.length>=60)return;ravRegistrationPeople.push("");renderRegistrationPeople();updateRegistrationSummary();}
 function removeRegistrationPerson(i){ravRegistrationPeople.splice(i,1);renderRegistrationPeople();updateRegistrationSummary();}
+
+// RAV: dismiss mobile keyboard and reveal the registration submit button.
+// This handler never submits the form or opens Venmo.
+let ravPaymentScrollTimer=0;
+function ravRegistrationPaymentSelected(radio){
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
+    (navigator.maxTouchPoints>0&&window.matchMedia('(pointer: coarse)').matches)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!mobile)return;
+  const form=radio.form;
+  if(!form||!radio.checked)return;
+  const active=document.activeElement;
+  if(active&&form.contains(active)&&active.matches('input, textarea, [contenteditable="true"]'))active.blur();
+  clearTimeout(ravPaymentScrollTimer);
+  function revealButton(){
+    const modal=document.getElementById('eventRegistrationModal');
+    if(!form.isConnected||!modal?.classList.contains('open')||!radio.checked)return;
+    const focused=document.activeElement;
+    // Do not interfere if the user has already returned to editing a field.
+    if(focused&&form.contains(focused)&&focused.matches('input:not([type="radio"]), textarea, [contenteditable="true"]'))return;
+    if(focused===radio)radio.blur();
+    const button=form.querySelector('#ravVenmoFinishButton')||form.querySelector('button.rav-submit');
+    if(!button||button.disabled||!button.getClientRects().length)return;
+    button.scrollIntoView({behavior:'auto',block:'center',inline:'nearest'});
+  }
+  // Wait for the native keyboard/visual viewport to finish resizing.
+  ravPaymentScrollTimer=setTimeout(revealButton,450);
+}
 
 function updateRegistrationSummary(){
   const form=document.getElementById('eventRegistrationForm'); if(!form)return;
