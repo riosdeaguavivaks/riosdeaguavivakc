@@ -4051,8 +4051,6 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
     <a
   class="nav-link"
   href="https://account.venmo.com/u/RiosDeAguaViva-ApostolicChurch" onclick="return openRavVenmo(event, this.href);"
-  target="_blank"
-  rel="noopener noreferrer"
 >
   DONACIONES
 </a>
@@ -6123,7 +6121,7 @@ function renderEventRegistration(){
         <strong>${es?'Pago por Venmo':'Venmo payment'}</strong>
         <div style="margin-top:7px">${es?'Al realizar su pago por Venmo, indique claramente en la nota del pago que corresponde a la inscripción de la Conferencia de Liderazgo Celular. Para facilitar la identificación de su pago, utilice el siguiente concepto:':'When paying through Venmo, clearly indicate in the payment note that your payment is for registration for the Life Group Leadership Conference. To help us identify your payment, use the following payment note:'}</div>
         <div class="reg-venmo-detail" id="registrationVenmoDetail"></div>
-        <a href="${cfg.venmoUrl}" onclick="return openRavVenmo(event, this.href);" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:10px;font-weight:900;color:#063f92">${es?'Abrir Venmo':'Open Venmo'}</a>
+        <a href="${cfg.venmoUrl}" onclick="return openRavVenmo(event, this.href);" style="display:inline-block;margin-top:10px;font-weight:900;color:#063f92">${es?'Abrir Venmo':'Open Venmo'}</a>
       </div>
       <div class="reg-summary" id="registrationSummary"></div>
       <div style="margin-top:14px">
@@ -7441,35 +7439,36 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <script>
-// Open Venmo from a user click; keep the existing web profile as fallback.
+// Open Venmo only through its app URI. Never redirect to Venmo's website.
 function openRavVenmo(event, webUrl) {
-  if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0)) return true;
+  if (event) event.preventDefault();
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!mobile) return true;
-  const profile = new URL(webUrl).pathname.match(/^\/u\/([^/]+)\/?$/);
-  if (!profile) return true;
-  if (event) event.preventDefault();
-  const appUrl = 'venmo://users/' + encodeURIComponent(decodeURIComponent(profile[1]));
-  if (/Android/i.test(navigator.userAgent)) {
-    window.location.href = 'intent://users/' + encodeURIComponent(decodeURIComponent(profile[1])) +
-      '#Intent;scheme=venmo;package=com.venmo;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
+  if (!mobile) {
+    alert(document.documentElement.lang === 'en'
+      ? 'Open this registration on a phone with the Venmo app installed to pay.'
+      : 'Abra esta registración en un teléfono con la aplicación Venmo instalada para pagar.');
     return false;
   }
-  let timer;
-  function cleanup() {
-    clearTimeout(timer);
-    document.removeEventListener('visibilitychange', onVisibility);
-    window.removeEventListener('pagehide', cleanup);
-  }
-  function onVisibility() { if (document.hidden) cleanup(); }
+  let profile;
+  try { profile = new URL(webUrl).pathname.match(/^\/u\/([^/]+)\/?$/); }
+  catch (_) { return false; }
+  if (!profile) return false;
+  const appUrl = 'venmo://users/' + encodeURIComponent(decodeURIComponent(profile[1]));
+  let leftPage = false;
+  const onVisibility = () => { if (document.hidden) leftPage = true; };
   document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('pagehide', cleanup);
-  timer = setTimeout(function () {
-    const visible = !document.hidden;
-    cleanup();
-    if (visible) window.location.href = webUrl;
-  }, 1800);
+  window.addEventListener('pagehide', onVisibility, {once:true});
+  // Browsers do not reliably disclose whether a native app is installed.
+  // The message is guidance, not proof that Venmo is absent.
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    if (!leftPage && !document.hidden) {
+      alert(document.documentElement.lang === 'en'
+        ? 'If Venmo did not open, install the Venmo app or open this page in Safari/Chrome and try again. Payment must be completed in the Venmo app.'
+        : 'Si Venmo no se abrió, instale la aplicación Venmo o abra esta página en Safari/Chrome e inténtelo de nuevo. El pago debe completarse en la aplicación Venmo.');
+    }
+  }, 2200);
   window.location.href = appUrl;
   return false;
 }
