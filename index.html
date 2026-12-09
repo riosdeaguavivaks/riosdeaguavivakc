@@ -6112,6 +6112,7 @@ function renderEventRegistration(){
         <label><input type="radio" name="metodoPago" value="Cash" required onchange="updateRegistrationSummary()"> 💵 Cash</label>
         <label><input type="radio" name="metodoPago" value="Venmo" required onchange="updateRegistrationSummary()"> 💙 Venmo</label>
       </div>
+      <p id="ravPaymentRequiredNotice" role="status" aria-live="polite" style="margin:8px 0 12px;color:#ffda69;font-weight:900;text-align:center">${es?'⚠ Seleccione Cash o Venmo para habilitar ENVIAR REGISTRO.':'⚠ Select Cash or Venmo to enable SUBMIT REGISTRATION.'}</p>
       <div id="registrationCash" class="reg-venmo" role="note" aria-live="polite">
         <strong>${es?'💵 Pago en efectivo':'💵 Cash Payment'}</strong>
         <p style="margin-top:9px;line-height:1.65">${es?'Si prefiere pagar en efectivo, solicite un sobre a uno de nuestros ujieres. Complete todos los datos solicitados en el sobre e indique claramente que el pago corresponde a la Conferencia de Liderazgo Celular. Coloque el dinero dentro del sobre y entréguelo directamente a uno de nuestros ujieres.':'If you prefer to pay in cash, request an envelope from one of our ushers. Fill in all the requested information on the envelope and clearly indicate that the payment is for the Life Group Leadership Conference. Place the cash inside the envelope and hand it directly to one of our ushers.'}</p>
@@ -6125,7 +6126,7 @@ function renderEventRegistration(){
       </div>
       <div class="reg-summary" id="registrationSummary"></div>
       <div style="margin-top:14px">
-        <button class="rav-submit" type="submit">${es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION'}</button>
+        <button class="rav-submit" type="submit" disabled aria-disabled="true">${es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION'}</button>
         <div class="rav-status" aria-live="polite"></div>
       </div>
     </form>
@@ -6153,6 +6154,19 @@ function updateRegistrationSummary(){
   const total=count*Number(cfg.pricePerPerson||0);
   const eventName=es?cfg.nameEs:cfg.nameEn;
   const payment=form.querySelector('input[name="metodoPago"]:checked')?.value||'';
+  const submitButton=form.querySelector('button.rav-submit');
+  if(submitButton){
+    submitButton.disabled=!payment;
+    submitButton.setAttribute('aria-disabled',String(!payment));
+    submitButton.style.opacity=payment?'1':'.55';
+    submitButton.style.cursor=payment?'pointer':'not-allowed';
+  }
+  const paymentNotice=document.getElementById('ravPaymentRequiredNotice');
+  if(paymentNotice)paymentNotice.style.display=payment?'none':'block';
+  if(form.dataset.venmoConfirmed==='yes' && payment!=='Venmo')delete form.dataset.venmoConfirmed;
+  const review=document.getElementById('ravVenmoFinalReview');
+  if(review && payment!=='Venmo'){review.remove();if(submitButton)submitButton.style.display='';}
+
   document.getElementById('registrationSummary').innerHTML=
     `${es?'Personas registradas':'Registered people'}: <strong>${count}</strong><br>`+
     `${es?'Total':'Total'}: <strong>$${total.toFixed(2)}</strong>`+
@@ -6197,6 +6211,34 @@ async function submitEventRegistration(e){
     estadoPago:payment==='Cash'?'Pendiente de recibir':'Pendiente de confirmar',
     detallePago:`${eventName} – ${names.length} ${es?(names.length===1?'persona':'personas'):(names.length===1?'person':'people')}`
   };
+  // Paso de revisión: mostrar instrucciones antes de guardar y abrir Venmo.
+  if(payment==='Venmo' && form.dataset.venmoConfirmed!=='yes'){
+    let review=document.getElementById('ravVenmoFinalReview');
+    if(!review){
+      review=document.createElement('section');
+      review.id='ravVenmoFinalReview';
+      review.style.cssText='margin:16px 0;padding:20px;border:2px solid #e9b84e;border-radius:16px;background:#09244b;color:#fff;line-height:1.6';
+      btn.parentElement.insertBefore(review,btn);
+    }
+    const total=payload.total.toFixed(2);
+    const safe=(value)=>String(value).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
+    review.innerHTML=`<h3 style="color:#ffdc78;margin:0 0 12px">${es?'Antes de finalizar: pago por Venmo':'Before finishing: Venmo payment'}</h3>
+      <p>${es?'Al pulsar Finalizar registro guardaremos sus datos y luego intentaremos abrir la aplicación Venmo.':'When you tap Finish registration, we will save your details and then try to open the Venmo app.'}</p>
+      <p style="margin-top:12px">${es?'Cuenta de la iglesia':'Church account'}: <strong>@RiosDeAguaViva-ApostolicChurch</strong></p>
+      <p>${es?'Personas':'People'}: <strong>${names.length}</strong></p>
+      <p style="font-size:1.25rem;margin-top:6px">${es?'Total a pagar':'Amount due'}: <strong>$${total}</strong></p>
+      <p style="margin-top:12px">${es?'En la nota del pago escriba esta referencia para identificar su inscripción:':'Include this reference in the payment note to identify your registration:'}</p>
+      <div style="margin:8px 0;padding:10px;background:#29466c;border-radius:9px;overflow-wrap:anywhere;font-weight:800">${safe(eventName+' | '+groupId)}</div>
+      <p style="font-size:.9rem">${es?'Verifique el destinatario y el importe dentro de Venmo antes de enviar dinero. La aplicación podría no rellenar esos datos automáticamente.':'Verify the recipient and amount inside Venmo before sending money. The app may not prefill those details automatically.'}</p>
+      <button type="button" id="ravVenmoFinishButton" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:10px;background:#ffcf63;color:#08244b;font-weight:900;cursor:pointer">${es?'FINALIZAR REGISTRO Y ABRIR VENMO':'FINISH REGISTRATION AND OPEN VENMO'}</button>`;
+    review.querySelector('#ravVenmoFinishButton').onclick=()=>{
+      form.dataset.venmoConfirmed='yes';
+      form.requestSubmit(btn);
+    };
+    btn.style.display='none';
+    review.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   btn.disabled=true; const original=btn.textContent; btn.textContent=es?'Enviando...':'Sending...'; status.textContent='';
   try{
     const result=await ravRegistrationRpc(payload);
