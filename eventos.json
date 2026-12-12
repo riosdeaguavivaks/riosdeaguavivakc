@@ -167,5 +167,18 @@
     "imagenEn": "https://drive.google.com/thumbnail?id=1rpsf0thzAYJkcWT8hWym27nIrStu3Rdi&sz=w1600",
     "flyerNombreEn": "start-of-jesus-strategy-en.webp",
     "flyerFileIdEn": "1rpsf0thzAYJkcWT8hWym27nIrStu3Rdi"
+  },
+  {
+    "tituloEs": "Conferencia de Liderazgo",
+    "tituloEn": "Leadership Conference",
+    "fechaInicio": "2027-01-09",
+    "fechaFin": "2027-01-10",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1Ywo4Oieo7xHmiKeqkGik9eYEVpUGY8-r&sz=w1600",
+    "flyerNombre": "conferencia-liderazgo-celular-es.webp",
+    "flyerFileId": "1Ywo4Oieo7xHmiKeqkGik9eYEVpUGY8-r",
+    "imagenEn": "https://drive.google.com/thumbnail?id=19lwfzUlIjBEHwTdOEZ4IRWk3mRgJ40Bk&sz=w1600",
+    "flyerNombreEn": "Life-Group-Leadership-Conference-en.webp",
+    "flyerFileIdEn": "19lwfzUlIjBEHwTdOEZ4IRWk3mRgJ40Bk"
   }
 ]
