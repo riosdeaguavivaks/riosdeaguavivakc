@@ -167,5 +167,18 @@
     "imagenEn": "https://drive.google.com/thumbnail?id=1XJpXHr4y2MmosIq_m0Q-Q_WqSSLzlJ7E&sz=w1600",
     "flyerNombreEn": "Warriors--Night-Church-Event-Flyer-en.png",
     "flyerFileIdEn": "1XJpXHr4y2MmosIq_m0Q-Q_WqSSLzlJ7E"
+  },
+  {
+    "tituloEs": "Servicio de resurreción",
+    "tituloEn": "resurreccion Service",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-03-29",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1GulQVt53qGKHO_r3rf8VewyrtxeDJ5vS&sz=w1600",
+    "flyerNombre": "servicio-resurreccion-marzo-28-es.webp",
+    "flyerFileId": "1GulQVt53qGKHO_r3rf8VewyrtxeDJ5vS",
+    "imagenEn": "https://drive.google.com/thumbnail?id=18yZQrcQbsejsICdbXE7Vj0pi7Zo1rbUm&sz=w1600",
+    "flyerNombreEn": "resurreccion-Service-en.webp",
+    "flyerFileIdEn": "18yZQrcQbsejsICdbXE7Vj0pi7Zo1rbUm"
   }
 ]
