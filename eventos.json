@@ -115,5 +115,57 @@
     "imagenEn": "https://drive.google.com/thumbnail?id=1Nq4m5c6lgatnFp22EGmH1REu9D2HQqEV&sz=w1600",
     "flyerNombreEn": "ministry-fair-en.webp",
     "flyerFileIdEn": "1Nq4m5c6lgatnFp22EGmH1REu9D2HQqEV"
+  },
+  {
+    "tituloEs": "Dia del Amigo",
+    "tituloEn": "Dia del Amigo",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-04-04",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1Ynj-lnBgvqOQ1heZf3bvfb94XMBxl4G0&sz=w1600",
+    "flyerNombre": "ChatGPT-Image-Dec-11--2026--09_54_13-PM.png",
+    "flyerFileId": "1Ynj-lnBgvqOQ1heZf3bvfb94XMBxl4G0",
+    "imagenEn": "https://drive.google.com/thumbnail?id=19feQ0Jjs89opEchDDFT9Op3XcKOqgTRo&sz=w1600",
+    "flyerNombreEn": "ChatGPT-Image-Dec-11--2026--09_54_13-PM-en.png",
+    "flyerFileIdEn": "19feQ0Jjs89opEchDDFT9Op3XcKOqgTRo"
+  },
+  {
+    "tituloEs": "Servicio Juvenil",
+    "tituloEn": "",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-03-21",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1AYPzlzS5YawujVHgzrZ9xMc9HBYWbkj-&sz=w1600",
+    "flyerNombre": "servicio-juvenil-es.webp",
+    "flyerFileId": "1AYPzlzS5YawujVHgzrZ9xMc9HBYWbkj-",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1Sg3dg0G9hdeQTWdrfkMDvMHzM_M3yg6F&sz=w1600",
+    "flyerNombreEn": "youth-Service-en.webp",
+    "flyerFileIdEn": "1Sg3dg0G9hdeQTWdrfkMDvMHzM_M3yg6F"
+  },
+  {
+    "tituloEs": "Servicio viernes Santo Las 7 Palabras",
+    "tituloEn": "",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-03-27",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1b4g0CA5cXYFZcw7Y2AZgSmBTK6jjwjU1&sz=w1600",
+    "flyerNombre": "siete-palabras-es.webp",
+    "flyerFileId": "1b4g0CA5cXYFZcw7Y2AZgSmBTK6jjwjU1",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1qci2VoV6pyg661reXnjfqsxQKlUNlWPy&sz=w1600",
+    "flyerNombreEn": "siete-palabras-en.webp",
+    "flyerFileIdEn": "1qci2VoV6pyg661reXnjfqsxQKlUNlWPy"
+  },
+  {
+    "tituloEs": "Noche de Guerreros",
+    "tituloEn": "Warriors’ Night Church Event Flyer",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-02-06",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1s7RpYYptm_DUzgxrFRTHIqvyHtwd9zRk&sz=w1600",
+    "flyerNombre": "noche-de-guerreros-es.webp",
+    "flyerFileId": "1s7RpYYptm_DUzgxrFRTHIqvyHtwd9zRk",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1XJpXHr4y2MmosIq_m0Q-Q_WqSSLzlJ7E&sz=w1600",
+    "flyerNombreEn": "Warriors--Night-Church-Event-Flyer-en.png",
+    "flyerFileIdEn": "1XJpXHr4y2MmosIq_m0Q-Q_WqSSLzlJ7E"
   }
 ]
