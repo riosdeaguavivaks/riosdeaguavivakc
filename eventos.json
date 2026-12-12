@@ -13,36 +13,10 @@
     "flyerFileIdEn": "1IxlFoNrwEKXNmjusQA4ze2gcb7eLjwad"
   },
   {
-    "tituloEs": "Servicio especial de Promocion",
-    "tituloEn": "Discipleship School Promotion",
-    "fechaInicio": "2027-01-24",
-    "fechaFin": "2027-01-24",
-    "active": true,
-    "imagen": "https://drive.google.com/thumbnail?id=1O_W9jPMJhyz9NCeBSb1oufxhJ3cUcl9W&sz=w1600",
-    "flyerNombre": "Servicio-especial-de-Promocion.png",
-    "flyerFileId": "1O_W9jPMJhyz9NCeBSb1oufxhJ3cUcl9W",
-    "imagenEn": "https://drive.google.com/thumbnail?id=1TBUIl9FHSedIDJ0eiqowL7MgD6McReyK&sz=w1600",
-    "flyerNombreEn": "Promotion-Discipleship-School-Flyer-en.png",
-    "flyerFileIdEn": "1TBUIl9FHSedIDJ0eiqowL7MgD6McReyK"
-  },
-  {
-    "tituloEs": "21 Dias de Oracion y Ayuno",
-    "tituloEn": "21 Days of Payer and Fasting",
-    "fechaInicio": "2027-01-10",
-    "fechaFin": "2027-02-01",
-    "active": true,
-    "imagen": "https://drive.google.com/thumbnail?id=1y6aoMmccAO4eLoz7L6_bU7GAaH-y-q-q&sz=w1600",
-    "flyerNombre": "21-dias-de-Oraci-n-y-Ayuno.png",
-    "flyerFileId": "1y6aoMmccAO4eLoz7L6_bU7GAaH-y-q-q",
-    "imagenEn": "https://drive.google.com/thumbnail?id=1dpTHhktHU0i4GJvgN6sehShtisWxXE2w&sz=w1600",
-    "flyerNombreEn": "21-Days-of-Prayer-and-Fasting-en.png",
-    "flyerFileIdEn": "1dpTHhktHU0i4GJvgN6sehShtisWxXE2w"
-  },
-  {
     "tituloEs": "Te Party",
     "tituloEn": "Tea Party",
     "fechaInicio": "2027-01-15",
-    "fechaFin": "2026-12-16",
+    "fechaFin": "2027-01-16",
     "active": true,
     "imagen": "https://drive.google.com/thumbnail?id=1egovjzo6Z2Sq5IrG14IzYVdB6uToFiuF&sz=w1600",
     "flyerNombre": "fiesta-de-Te--madre-e-Hija.png",
@@ -53,7 +27,7 @@
   },
   {
     "tituloEs": "Musical Navideño",
-    "tituloEn": "Musical Service",
+    "tituloEn": "Christmas Musical Service",
     "fechaInicio": "2026-12-20",
     "fechaFin": "2026-12-21",
     "active": true,
@@ -66,7 +40,7 @@
   },
   {
     "tituloEs": "Conferencia Matrimonial",
-    "tituloEn": "Conference",
+    "tituloEn": "Marriage Conference",
     "fechaInicio": "2027-02-19",
     "fechaFin": "2027-02-21",
     "active": true,
@@ -105,7 +79,7 @@
   },
   {
     "tituloEs": "Feria de ministerios",
-    "tituloEn": "Fair",
+    "tituloEn": "Ministry Fair",
     "fechaInicio": "2027-02-07",
     "fechaFin": "2027-02-07",
     "active": true,
@@ -118,7 +92,7 @@
   },
   {
     "tituloEs": "Dia del Amigo",
-    "tituloEn": "Dia del Amigo",
+    "tituloEn": "Friend Day",
     "fechaInicio": "2027-04-03",
     "fechaFin": "2027-04-04",
     "active": true,
@@ -144,7 +118,7 @@
   },
   {
     "tituloEs": "Servicio viernes Santo Las 7 Palabras",
-    "tituloEn": "",
+    "tituloEn": "The Seven Last Words",
     "fechaInicio": "2027-03-26",
     "fechaFin": "2027-03-27",
     "active": true,
@@ -157,7 +131,7 @@
   },
   {
     "tituloEs": "Noche de Guerreros",
-    "tituloEn": "Warriors’ Night Church Event Flyer",
+    "tituloEn": "Warriors’ Night",
     "fechaInicio": "2027-02-05",
     "fechaFin": "2027-02-06",
     "active": true,
@@ -170,7 +144,7 @@
   },
   {
     "tituloEs": "Servicio de resurreción",
-    "tituloEn": "resurreccion Service",
+    "tituloEn": "Resurrection Service",
     "fechaInicio": "2027-03-28",
     "fechaFin": "2027-03-29",
     "active": true,
@@ -180,5 +154,18 @@
     "imagenEn": "https://drive.google.com/thumbnail?id=18yZQrcQbsejsICdbXE7Vj0pi7Zo1rbUm&sz=w1600",
     "flyerNombreEn": "resurreccion-Service-en.webp",
     "flyerFileIdEn": "18yZQrcQbsejsICdbXE7Vj0pi7Zo1rbUm"
+  },
+  {
+    "tituloEs": "Estrategia de Jesus",
+    "tituloEn": "Launch of the Jesus Strategy",
+    "fechaInicio": "2027-02-28",
+    "fechaFin": "2027-04-04",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1yLqKY0a5l98R3Y-8yGJYsyShkKi4WNlm&sz=w1600",
+    "flyerNombre": "inicio-estrategia-de-jesus-es.webp",
+    "flyerFileId": "1yLqKY0a5l98R3Y-8yGJYsyShkKi4WNlm",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1rpsf0thzAYJkcWT8hWym27nIrStu3Rdi&sz=w1600",
+    "flyerNombreEn": "start-of-jesus-strategy-en.webp",
+    "flyerFileIdEn": "1rpsf0thzAYJkcWT8hWym27nIrStu3Rdi"
   }
 ]
