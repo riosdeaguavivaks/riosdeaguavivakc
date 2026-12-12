@@ -50,5 +50,70 @@
     "imagenEn": "https://drive.google.com/thumbnail?id=1YVvaqFs1yusQUcb8jOoE0vY2CXOoRQ2D&sz=w1600",
     "flyerNombreEn": "Elegant-Mother-Daughter-Tea-Party-Flyer-en.png",
     "flyerFileIdEn": "1YVvaqFs1yusQUcb8jOoE0vY2CXOoRQ2D"
+  },
+  {
+    "tituloEs": "Musical Navideño",
+    "tituloEn": "Musical Service",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2026-12-21",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1wLw2sh_7shR9smRx4A_hqj-8wZZ8XKaJ&sz=w1600",
+    "flyerNombre": "servicio-musical-navideno.webp",
+    "flyerFileId": "1wLw2sh_7shR9smRx4A_hqj-8wZZ8XKaJ",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1tJZx1tKQ0BlN-MG1N0G_Ed4YEuBCYbgb&sz=w1600",
+    "flyerNombreEn": "Special-Christmas-Musical-Service-Poster-en.png",
+    "flyerFileIdEn": "1tJZx1tKQ0BlN-MG1N0G_Ed4YEuBCYbgb"
+  },
+  {
+    "tituloEs": "Conferencia Matrimonial",
+    "tituloEn": "Conference",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-02-21",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1660DgAimINPkjGE38PQekebPG3_XpjIz&sz=w1600",
+    "flyerNombre": "conferencia-matrimonial-rav-es.webp",
+    "flyerFileId": "1660DgAimINPkjGE38PQekebPG3_XpjIz",
+    "imagenEn": "https://drive.google.com/thumbnail?id=10Fmo9ds8HupuoguRP7JQu3x6v0PZNQzq&sz=w1600",
+    "flyerNombreEn": "conferencia-matrimonial-rav-en.webp",
+    "flyerFileIdEn": "10Fmo9ds8HupuoguRP7JQu3x6v0PZNQzq"
+  },
+  {
+    "tituloEs": "Servicio especial de Promocion",
+    "tituloEn": "Discipleship School Promotion Service",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-01-25",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1KfavrXIP13Ewm2blWV2ryRpKowCnc0nS&sz=w1600",
+    "flyerNombre": "promocion-escuela-discipulado-es.webp",
+    "flyerFileId": "1KfavrXIP13Ewm2blWV2ryRpKowCnc0nS",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1UbO97QTSmxeK6vpnNiRWIua6nLQZGgk8&sz=w1600",
+    "flyerNombreEn": "Discipleship-School-Promotion-Service-en.png",
+    "flyerFileIdEn": "1UbO97QTSmxeK6vpnNiRWIua6nLQZGgk8"
+  },
+  {
+    "tituloEs": "21 DIAS DE ORACION Y AYUNO",
+    "tituloEn": "21-days-prayer-and-fasting",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-02-01",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1SftTYFZbw2TotWyG1sHzuiqcFtZj4JFa&sz=w1600",
+    "flyerNombre": "21-dias-oracion-y-ayuno-es.webp",
+    "flyerFileId": "1SftTYFZbw2TotWyG1sHzuiqcFtZj4JFa",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1PhTU3a4UJszMi-ZQPRZeLVcJdsTEnR90&sz=w1600",
+    "flyerNombreEn": "21-days-prayer-and-fasting-en.webp",
+    "flyerFileIdEn": "1PhTU3a4UJszMi-ZQPRZeLVcJdsTEnR90"
+  },
+  {
+    "tituloEs": "Feria de ministerios",
+    "tituloEn": "Fair",
+    "fechaInicio": "2026-12-11",
+    "fechaFin": "2027-02-07",
+    "active": true,
+    "imagen": "https://drive.google.com/thumbnail?id=1x0Yeai_cAiEzrzSIeDTOVjiOHEN8ud7m&sz=w1600",
+    "flyerNombre": "feria-de-ministerios-es.webp",
+    "flyerFileId": "1x0Yeai_cAiEzrzSIeDTOVjiOHEN8ud7m",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1Nq4m5c6lgatnFp22EGmH1REu9D2HQqEV&sz=w1600",
+    "flyerNombreEn": "ministry-fair-en.webp",
+    "flyerFileIdEn": "1Nq4m5c6lgatnFp22EGmH1REu9D2HQqEV"
   }
 ]
