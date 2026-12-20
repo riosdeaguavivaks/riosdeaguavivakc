@@ -4212,7 +4212,7 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
     <p id="ravRegIntro">Selecciona un evento y registra tu participación.</p>
   </div>
   <div class="rav-register-frame" id="ravRegisterFrame" aria-live="polite">
-    <div class="rav-register-picture"><img id="ravRegImage" src="conferencia-liderazgo-enero-2027.webp" alt="CONFERENCIA DE LIDERAZGO CELULAR" loading="lazy"></div>
+    <div class="rav-register-picture"><img id="ravRegImage" src="conferencia-liderazgo-enero-2027-es.webp" alt="CONFERENCIA DE LIDERAZGO CELULAR" loading="lazy"></div>
     <div class="rav-register-info">
       <div class="rav-register-kicker" id="ravRegKicker">CAPACITACIÓN DE LÍDERES</div>
       <h3 id="ravRegName">CONFERENCIA DE LIDERAZGO CELULAR</h3>
@@ -6018,8 +6018,8 @@ const RAV_EVENT_REGISTRATION = {
   closesAt:"2027-01-16T11:00:00-06:00",
   nameEs:"Conferencia Liderazgo Celular",
   nameEn:"Life Group Leadership Conference",
-  flyerEs:"conferencia-liderazgo-enero-2027.webp",
-  flyerEn:"conferencia-liderazgo-enero-2027.webp",
+  flyerEs:"conferencia-liderazgo-enero-2027-es.webp?v=16",
+  flyerEn:"conferencia-liderazgo-enero-2027-en.webp?v=16",
   pricePerPerson:10,
   venmoUrl:"https://account.venmo.com/u/RiosDeAguaViva-ApostolicChurch"
 };
@@ -6093,7 +6093,7 @@ function renderEventRegistration(){
   }
   const eventName=es?cfg.nameEs:cfg.nameEn;
   box.innerHTML=`<div class="reg-event-hero">
-      <img onerror="this.onerror=null;this.src='conferencia-liderazgo-enero-2027.webp'" src="${es?(cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp'):(cfg.flyerEn||cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp')}" alt="${es?'Conferencia de Liderazgo Celular':'Life Group Leadership Conference'}">
+      <img onerror="this.onerror=null;this.src='conferencia-liderazgo-enero-2027-es.webp'" src="${es?(cfg.flyerEs||'conferencia-liderazgo-enero-2027-es.webp'):(cfg.flyerEn||cfg.flyerEs||'conferencia-liderazgo-enero-2027-es.webp')}" alt="${es?'Conferencia de Liderazgo Celular':'Life Group Leadership Conference'}">
     </div>
     <div class="reg-form-shell">
     <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 16 de enero de 2027 · 9:00 AM':'Saturday, January 16, 2027 · 9:00 AM'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
@@ -7556,8 +7556,8 @@ const RAV_PUBLIC_REGISTRATIONS = [
     labelEs: 'CAPACITACIÓN DE LÍDERES', labelEn: 'LIFE GROUP LEADERSHIP TRAINING',
     descriptionEs: 'Sábado 16 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.',
     descriptionEn: 'Saturday, January 16, 2027 · 9:00 AM · RAV Church. Register to attend.',
-    imageEs: 'conferencia-liderazgo-enero-2027.webp',
-    imageEn: 'conferencia-liderazgo-enero-2027.webp',
+    imageEs: 'conferencia-liderazgo-enero-2027-es.webp',
+    imageEn: 'conferencia-liderazgo-enero-2027-en.webp',
     url: '#registro-liderazgo',
     endDate: '2027-01-16T11:00:00-06:00'
   }
