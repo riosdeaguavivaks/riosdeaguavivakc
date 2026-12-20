@@ -171,14 +171,14 @@
   {
     "tituloEs": "Conferencia de Liderazgo",
     "tituloEn": "Leadership Conference",
-    "fechaInicio": "2027-01-09",
-    "fechaFin": "2027-01-10",
+    "fechaInicio": "2027-01-16",
+    "fechaFin": "2027-01-16",
     "active": true,
-    "imagen": "https://drive.google.com/thumbnail?id=1Ywo4Oieo7xHmiKeqkGik9eYEVpUGY8-r&sz=w1600",
+    "imagen": "https://drive.google.com/thumbnail?id=1wwZ0ltdorXt-aYqtLO4M_FXS_bc1bL8F&sz=w1600",
     "flyerNombre": "conferencia-liderazgo-celular-es.webp",
-    "flyerFileId": "1Ywo4Oieo7xHmiKeqkGik9eYEVpUGY8-r",
-    "imagenEn": "https://drive.google.com/thumbnail?id=19lwfzUlIjBEHwTdOEZ4IRWk3mRgJ40Bk&sz=w1600",
-    "flyerNombreEn": "Life-Group-Leadership-Conference-en.webp",
-    "flyerFileIdEn": "19lwfzUlIjBEHwTdOEZ4IRWk3mRgJ40Bk"
+    "flyerFileId": "1wwZ0ltdorXt-aYqtLO4M_FXS_bc1bL8F",
+    "imagenEn": "https://drive.google.com/thumbnail?id=1Z3i-QrlaH12gWocxHLTmYIrW0ebXFrdu&sz=w1600",
+    "flyerNombreEn": "Life-Group-Leadership-Conference-en.png",
+    "flyerFileIdEn": "1Z3i-QrlaH12gWocxHLTmYIrW0ebXFrdu"
   }
 ]
