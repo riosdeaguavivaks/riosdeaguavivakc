@@ -4216,7 +4216,7 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
     <div class="rav-register-info">
       <div class="rav-register-kicker" id="ravRegKicker">CAPACITACIÓN DE LÍDERES</div>
       <h3 id="ravRegName">CONFERENCIA DE LIDERAZGO CELULAR</h3>
-      <p id="ravRegDescription">Sábado 9 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.</p>
+      <p id="ravRegDescription">Sábado 16 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.</p>
       <a class="rav-register-cta" id="ravRegLink" href="#registro-liderazgo" target="_blank" rel="noopener noreferrer">🔥 REGÍSTRATE AQUÍ ↗</a>
       <div class="rav-register-nav" id="ravRegNav" aria-label="Cambiar evento de registración" hidden>
         <button type="button" id="ravRegPrev" aria-label="Evento anterior">❮</button>
@@ -5827,7 +5827,7 @@ function updateEventFlyersLanguage(){
 function eventIsCurrent(event){
   if(event.active === false) return false;
   if(event.fechaHoraFin || event.flyerNombre==='conferencia-liderazgo-enero-2027.webp'){
-    const end=Date.parse(event.fechaHoraFin || '2027-01-09T11:00:00-06:00');
+    const end=Date.parse(event.fechaHoraFin || '2027-01-16T11:00:00-06:00');
     return Number.isFinite(end)&&Date.now()<end;
   }
   if(!event.fechaFin) return true;
@@ -6015,7 +6015,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLegal();closeE
 const RAV_EVENT_REGISTRATION = {
   active:true,
   opensAt:"2026-12-07T00:00:00-06:00",
-  closesAt:"2027-01-09T11:00:00-06:00",
+  closesAt:"2027-01-16T11:00:00-06:00",
   nameEs:"Conferencia Liderazgo Celular",
   nameEn:"Life Group Leadership Conference",
   flyerEs:"conferencia-liderazgo-enero-2027.webp",
@@ -6096,7 +6096,7 @@ function renderEventRegistration(){
       <img onerror="this.onerror=null;this.src='conferencia-liderazgo-enero-2027.webp'" src="${es?(cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp'):(cfg.flyerEn||cfg.flyerEs||'conferencia-liderazgo-enero-2027.webp')}" alt="${es?'Conferencia de Liderazgo Celular':'Life Group Leadership Conference'}">
     </div>
     <div class="reg-form-shell">
-    <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 9 de enero de 2027 · 9:00 AM':'Saturday, January 9, 2027 · 9:00 AM'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
+    <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 16 de enero de 2027 · 9:00 AM':'Saturday, January 16, 2027 · 9:00 AM'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
     <form class="rav-form" id="eventRegistrationForm" onsubmit="submitEventRegistration(event)">
       <div class="rav-grid">
         <input class="rav-full" name="responsable" placeholder="${es?'Nombre completo del responsable *':'Responsible person full name *'}" required>
@@ -6201,7 +6201,7 @@ async function submitEventRegistration(e){
   const groupId=ravRegRequestId||(ravRegRequestId='LC27-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase());
   const payload={
     tipo:'registro_evento',
-    edicion:'2027-01-09',
+    edicion:'2027-01-16',
     idioma:es?'Español':'English',
     idRegistro:groupId,
     evento:eventName,
@@ -7554,12 +7554,12 @@ const RAV_PUBLIC_REGISTRATIONS = [
     titleEs: 'CONFERENCIA DE LIDERAZGO CELULAR',
     titleEn: 'LIFE GROUP LEADERSHIP CONFERENCE',
     labelEs: 'CAPACITACIÓN DE LÍDERES', labelEn: 'LIFE GROUP LEADERSHIP TRAINING',
-    descriptionEs: 'Sábado 9 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.',
-    descriptionEn: 'Saturday, January 9, 2027 · 9:00 AM · RAV Church. Register to attend.',
+    descriptionEs: 'Sábado 16 de enero de 2027 · 9:00 AM · Templo RAV. Registra tu participación.',
+    descriptionEn: 'Saturday, January 16, 2027 · 9:00 AM · RAV Church. Register to attend.',
     imageEs: 'conferencia-liderazgo-enero-2027.webp',
     imageEn: 'conferencia-liderazgo-enero-2027.webp',
     url: '#registro-liderazgo',
-    endDate: '2027-01-09T11:00:00-06:00'
+    endDate: '2027-01-16T11:00:00-06:00'
   }
 ];
 // Compartir los flyers ES/EN del carrusel oficial de Próximos Eventos.
