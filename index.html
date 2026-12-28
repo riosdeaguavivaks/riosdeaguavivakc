@@ -6102,6 +6102,7 @@ function renderEventRegistration(){
         <input class="rav-full" name="responsable" placeholder="${es?'Nombre completo del responsable *':'Responsible person full name *'}" required>
         <input type="tel" name="telefono" placeholder="${es?'Teléfono *':'Phone *'}" required>
         <input type="email" name="email" placeholder="${es?'Correo electrónico *':'Email *'}" required>
+        <p class="rav-full" style="margin:-4px 0 4px;color:#075b73;font-size:.84rem;line-height:1.5;font-weight:700" role="note">${es?'Asegúrese de escribir un correo electrónico válido y correcto. Recibirá un correo de confirmación de su registro con su código QR.':'Please make sure you enter a valid and correct email address. You will receive a registration confirmation email with your QR code.'}</p>
       </div>
       <div class="reg-section">${es?'Personas a registrar':'People to register'}</div>
       <div id="registrationPeople"></div>
