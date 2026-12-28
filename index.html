@@ -2295,6 +2295,16 @@ footer p{
   #eventRegistrationModal .reg-payments label{padding:10px 6px;font-size:.95rem;}
 }
 
+
+/* RAV Leadership: persistent registration action inside the scrolling modal */
+#eventRegistrationForm .rav-registration-sticky{position:sticky;top:0;z-index:30;display:flex;flex-direction:column;gap:5px;padding:10px 12px;margin:0 -6px 14px;background:rgba(6,26,75,.97);border:1px solid rgba(255,218,105,.45);border-radius:12px;box-shadow:0 5px 18px rgba(0,0,0,.22)}
+#eventRegistrationForm .rav-registration-sticky button{width:100%;border:0;border-radius:9px;padding:12px 14px;background:#ffcf63;color:#061a4b;font-weight:900;font-size:15px;cursor:pointer}
+#eventRegistrationForm .rav-registration-sticky button:disabled{opacity:.65;cursor:wait}
+#eventRegistrationForm .rav-registration-sticky .rav-sticky-message{color:#fff;font-size:12px;font-weight:700;text-align:center;min-height:0}
+#eventRegistrationForm .rav-field-missing{outline:3px solid #f3a82e!important;outline-offset:2px}
+#eventRegistrationForm input{scroll-margin-top:110px}
+#eventRegistrationForm .reg-payments{scroll-margin-top:110px}
+@media(max-width:600px){#eventRegistrationForm .rav-registration-sticky{top:0;margin-left:-5px;margin-right:-5px}}
 </style>
 
 <style id="rav-form-styles">
@@ -6098,6 +6108,10 @@ function renderEventRegistration(){
     <div class="reg-form-shell">
     <div style="text-align:center;color:#ffda69;font-weight:800;line-height:1.5;margin:0 0 16px">${es?'Sábado 16 de enero de 2027 · 9:00 AM':'Saturday, January 16, 2027 · 9:00 AM'}<br>${es?'Vía Zoom en el templo RAV':'Via Zoom at RAV church'} · 4000 Victory Dr., Kansas City, KS</div>
     <form class="rav-form" id="eventRegistrationForm" onsubmit="submitEventRegistration(event)">
+      <div class="rav-registration-sticky" role="group" aria-label="${es?'Enviar registro':'Submit registration'}">
+        <button id="ravStickyRegistrationSubmit" type="button" onclick="ravSubmitFromSticky()">${es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION'}</button>
+        <div class="rav-sticky-message" id="ravStickyRegistrationMessage" aria-live="polite"></div>
+      </div>
       <div class="rav-grid">
         <input class="rav-full" name="responsable" placeholder="${es?'Nombre completo del responsable *':'Responsible person full name *'}" required>
         <input type="tel" name="telefono" placeholder="${es?'Teléfono *':'Phone *'}" required>
@@ -6127,7 +6141,7 @@ function renderEventRegistration(){
       </div>
       <div class="reg-summary" id="registrationSummary"></div>
       <div style="margin-top:14px">
-        <button class="rav-submit" type="submit" disabled aria-disabled="true">${es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION'}</button>
+        <button class="rav-submit" type="submit">${es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION'}</button>
         <div class="rav-status" aria-live="polite"></div>
       </div>
     </form>
@@ -6148,6 +6162,30 @@ function renderRegistrationPeople(){
 function addRegistrationPerson(){if(ravRegistrationPeople.length>=60)return;ravRegistrationPeople.push("");renderRegistrationPeople();updateRegistrationSummary();}
 function removeRegistrationPerson(i){ravRegistrationPeople.splice(i,1);renderRegistrationPeople();updateRegistrationSummary();}
 
+function ravSubmitFromSticky(){
+  const form=document.getElementById('eventRegistrationForm');if(!form)return;
+  const es=registrationLang()==='es';
+  const message=document.getElementById('ravStickyRegistrationMessage');
+  form.querySelectorAll('.rav-field-missing').forEach(el=>el.classList.remove('rav-field-missing'));
+  if(message)message.textContent='';
+  const venmoFinish=document.getElementById('ravVenmoFinishButton');
+  if(venmoFinish){venmoFinish.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  // Follow visual order: responsible, phone, email, every attendee, then payment.
+  const fields=[form.elements.responsable,form.elements.telefono,form.elements.email,...form.querySelectorAll('#registrationPeople input')];
+  let missing=fields.find(el=>el&&(!String(el.value||'').trim()||!el.checkValidity()));
+  if(!missing&&!form.querySelector('input[name="metodoPago"]:checked')){
+    missing=form.querySelector('.reg-payments');
+  }
+  if(missing){
+    missing.classList.add('rav-field-missing');
+    missing.scrollIntoView({behavior:'smooth',block:'center'});
+    if(message)message.textContent=es?'Complete el campo señalado para continuar.':'Complete the highlighted field to continue.';
+    if(missing.matches('input'))setTimeout(()=>{try{missing.focus({preventScroll:true});}catch(_){missing.focus();}},350);
+    return;
+  }
+  form.requestSubmit(form.querySelector('button.rav-submit'));
+}
+
 function updateRegistrationSummary(){
   const form=document.getElementById('eventRegistrationForm'); if(!form)return;
   const es=registrationLang()==='es', cfg=RAV_EVENT_REGISTRATION;
@@ -6162,10 +6200,13 @@ function updateRegistrationSummary(){
     }else{
       submitButton.textContent=es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION';
     }
-    submitButton.disabled=!payment;
-    submitButton.setAttribute('aria-disabled',String(!payment));
-    submitButton.style.opacity=payment?'1':'.55';
-    submitButton.style.cursor=payment?'pointer':'not-allowed';
+    // Keep submission available so missing fields can be located from the sticky button.
+    submitButton.disabled=false;
+    submitButton.removeAttribute('aria-disabled');
+    submitButton.style.opacity='1';
+    submitButton.style.cursor='pointer';
+    const sticky=document.getElementById('ravStickyRegistrationSubmit');
+    if(sticky)sticky.textContent=es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION';
   }
   const paymentNotice=document.getElementById('ravPaymentRequiredNotice');
   if(paymentNotice)paymentNotice.style.display=payment?'none':'block';
@@ -6246,6 +6287,8 @@ async function submitEventRegistration(e){
     return;
   }
   btn.disabled=true; const original=btn.innerHTML; btn.textContent=es?'Enviando...':'Sending...'; status.textContent='';
+  const stickyButton=document.getElementById('ravStickyRegistrationSubmit');
+  if(stickyButton){stickyButton.disabled=true;stickyButton.textContent=es?'Enviando...':'Sending...';}
   try{
     const result=await ravRegistrationRpc(payload);
     if(!result||!result.ok){status.textContent=es?'No se guardó el registro. Verifica los datos o contacta al encargado.':'Registration was not saved. Check your details or contact the organizer.';return;}
@@ -6271,7 +6314,7 @@ async function submitEventRegistration(e){
       window.location.href=payUrl;
     }
   }catch(err){status.textContent=es?'No se pudo verificar el registro. Reintenta sin cambiar los datos ni cerrar el formulario.':'Unable to verify registration. Retry without changing details or closing this form.';}
-  finally{if(btn.isConnected){btn.disabled=false;btn.innerHTML=original;}}
+  finally{if(btn.isConnected){btn.disabled=false;btn.innerHTML=original;}if(stickyButton&&stickyButton.isConnected){stickyButton.disabled=false;stickyButton.textContent=es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION';}}
 }
 
 document.getElementById('eventRegistrationModal').addEventListener('click',e=>{if(e.target.id==='eventRegistrationModal')closeEventRegistration();});
