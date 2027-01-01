@@ -5126,6 +5126,7 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
         <a class="admin-menu-option admin-cells" href="admin-celulas.html"><span>🏠</span>Administrar Células</a>
         <a class="admin-menu-option" href="control-accesos.html"><span>🔐</span>CONTROL DE ACCESOS / ACCESS CONTROL</a>
       </div>
+      <button type="button" id="ravAdminLogoutButton" onclick="ravAdminLogout()" style="display:block;width:100%;padding:13px;margin-top:16px;border:1px solid #aabccc;border-radius:12px;color:#173552;background:#fff;font-weight:800;cursor:pointer">CERRAR SESIÓN / SIGN OUT</button>
     </div>
   </div>
 </div>
@@ -5138,9 +5139,31 @@ let ravAdminIdleTimer=null;
 let ravAdminLockTimer=null;
 
 function ravAdminClearSession(){
+  const token=sessionStorage.getItem("ravAdminToken");
+  clearTimeout(ravAdminIdleTimer);
   sessionStorage.removeItem("ravAdminUnlocked");
   sessionStorage.removeItem("ravAdminLastActivity");
   sessionStorage.removeItem("ravAdminToken");
+  // Events has its own server-issued token. Revoke it when the menu session ends.
+  if(token){
+    return fetch(RAV_EVENT_NOTIFICATION_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({accion:"adminLogout",adminToken:token}),
+      keepalive:true
+    }).then(async response=>{
+      const result=await response.json();
+      return response.ok && (result.ok===true || result.code==="UNAUTHORIZED");
+    }).catch(()=>false);
+  }
+  return Promise.resolve(true);
+}
+function ravAdminLogout(){
+  ravAdminClearSession();
+  const input=document.getElementById("adminMenuPassword");
+  if(input)input.value="";
+  showAdminLogin();
+  closeAdminMenu();
 }
 function ravAdminSessionValid(){
   const last=Number(sessionStorage.getItem("ravAdminLastActivity")||0);
