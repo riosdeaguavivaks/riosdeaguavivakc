@@ -3988,6 +3988,12 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
 #ravLocalPlace{max-width:27%}
 }
 </style>
+<style id="rav-privacy-stage1">
+.rav-privacy-note{grid-column:1/-1;background:#edf5fa;border:1px solid #b9d4e5;color:#18374b;border-radius:10px;padding:12px;font-size:.88rem;line-height:1.55;margin:10px 0}
+.rav-privacy-note button{border:0;background:transparent;text-decoration:underline;color:#064c8c;font:inherit;font-weight:700;padding:3px 0;cursor:pointer}
+.rav-privacy-note button:focus-visible,.footer-legal button:focus-visible{outline:2px solid #edb939;outline-offset:3px}
+#ravFinderPrivacy{font-size:.87rem;line-height:1.5;margin:8px 0}
+</style>
 </head>
 
 <body>
@@ -4037,7 +4043,7 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
     <span id="ravSnowChance">❄️ --%</span>
     <span id="ravLocalDate"></span>
     <span id="ravLocalTime"></span>
-    <button type="button" id="ravLocateButton" title="Usar mi ubicación" aria-label="Usar mi ubicación">⌖</button>
+    <button type="button" id="ravLocateButton" title="Usar ubicación aproximada" aria-label="Usar ubicación aproximada">⌖</button>
   </div>
   </div>
 
@@ -4468,8 +4474,8 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
       <input
         id="addressInput"
         type="text"
-        autocomplete="street-address"
-        placeholder="Ej. 4000 Victory Dr, Kansas City, KS 66102"
+        autocomplete="off" maxlength="80"
+        placeholder="Ej. 66102 o Kansas City, KS"
       >
 
       <button
@@ -4482,6 +4488,7 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
 
     </div>
 
+    <p id="ravFinderPrivacy" role="note"></p>
     <div
       id="searchMessage"
       class="search-message"
@@ -5083,12 +5090,13 @@ html:not(.rav-private-push) .onesignal-popover-dialog{
 
     <br><br>
 
-    © 2026 Ríos de Agua Viva
+    © <span id="ravCopyrightYear">2027</span> Ríos de Agua Viva
   </p>
   <div class="footer-legal">
-    <button type="button" onclick="openLegal('privacy')">Aviso de Privacidad / Privacy Notice</button>
-
-    <button type="button" onclick="openLegal('legal')">Aviso Legal / Disclaimer</button>
+    <button type="button" data-rav-legal="privacy" onclick="openLegal('privacy')">Política de privacidad</button>
+    <button type="button" data-rav-legal="legal" onclick="openLegal('legal')">Aviso legal y condiciones</button>
+    <button type="button" data-rav-legal="storage" onclick="openLegal('storage')">Cookies y ubicación</button>
+    <button type="button" data-rav-legal="images" onclick="openLegal('images')">Imágenes y menores</button>
 
   </div>
 
@@ -5526,6 +5534,9 @@ function distanceMiles(lat1,lng1,lat2,lng2){
    FIND NEAREST
 ========================================================= */
 
+function ravPublicAreaQuery(value){
+  return /^\d{5}$/.test(value)||/^[\p{L}\s.'-]{2,65},\s*[A-Za-z]{2}$/u.test(value);
+}
 async function findNearest(){
 
   const input =
@@ -5543,6 +5554,13 @@ async function findNearest(){
   const address =
     input.value.trim();
 
+  const en=(window.ravSiteLanguage||'es')==='en';
+  if(address&&!ravPublicAreaQuery(address)){
+    message.className="search-message error";
+    message.textContent=en?'Enter a five-digit ZIP code or city and state (e.g. Kansas City, KS). Do not enter a private address.':'Escribe un código postal de cinco dígitos o ciudad y estado (ej. Kansas City, KS). No uses un domicilio particular.';
+    input.focus();
+    return;
+  }
   if(!address){
 
     message.className =
@@ -5993,12 +6011,33 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ravExpireE
   </div>
 </div>
 <script>
+const RAV_LEGAL_V3={"privacy": ["Política de privacidad", "Privacy policy", [["Responsable y contacto", "Controller and contact", "Iglesia Apostólica Ríos de Agua Viva, 4000 Victory Dr., Kansas City, KS 66102. Para preguntas, correcciones o solicitudes sobre sus datos, utilice el formulario de contacto o comuníquese con la administración de la iglesia.", "Ríos de Agua Viva Apostolic Church, 4000 Victory Dr., Kansas City, KS 66102. For questions, corrections or requests about your data, use the contact form or contact church administration."], ["Información y finalidad", "Information and purpose", "Los formularios pueden solicitar nombre, contacto, mensaje, datos de registro y, cuando corresponda, dirección. Se utilizan para responder solicitudes, atender necesidades pastorales, organizar actividades y gestionar registros. No incluya datos financieros, números de identificación ni información médica que no sea necesaria.", "Forms may request your name, contact details, message, registration information and, where applicable, address. We use this information to respond to requests, provide pastoral follow-up, organize activities and manage registrations. Do not include unnecessary financial, identification or medical information."], ["Acceso y proveedores", "Access and service providers", "La información se destina al personal y líderes que deben atender la solicitud. Los formularios de esta página utilizan Google Apps Script y Sheets; GitHub Pages aloja el sitio. OneSignal puede enviar avisos a dispositivos inscritos, y otros enlaces abren servicios de terceros como Venmo, Google Maps, Facebook, Instagram y YouTube. La galería y los eventos pueden utilizar otros servicios y avisos específicos. No vendemos la información personal.", "Information is intended for staff and leaders who need to handle the request. Forms on this page use Google Apps Script and Sheets; GitHub Pages hosts the site. OneSignal may deliver notices to enrolled devices, and other links open third-party services such as Venmo, Google Maps, Facebook, Instagram and YouTube. The gallery and events may use other services and separate notices. We do not sell personal information."], ["Conservación y solicitudes", "Retention and requests", "Los registros se conservan mientras sean necesarios para su finalidad y las obligaciones aplicables. Se puede solicitar acceso, corrección o eliminación mediante Contactarnos; la administración verificará la identidad y evaluará la solicitud conforme a las obligaciones de conservación. No existe una garantía de seguridad absoluta.", "Records are retained as needed for their purpose and applicable obligations. You may request access, correction or deletion through Contact Us; administration will verify identity and assess the request against retention obligations. No system can guarantee absolute security."], ["Menores", "Children", "Los padres o tutores deben completar los registros de menores. Los avisos y autorizaciones específicos de cada actividad describen el uso de información, fotografías y datos médicos; no se deben introducir esos datos en los formularios generales.", "Parents or guardians should complete registration for children. Activity-specific notices and permissions describe use of information, photographs and medical information; do not submit these details through general forms."]]], "legal": ["Aviso legal y condiciones de uso", "Disclaimer and terms of use", [["Uso del sitio", "Use of the website", "La página tiene fines informativos y ministeriales. Los horarios, eventos y contenido pueden cambiar. No utilice el sitio para enviar mensajes abusivos o solicitudes fraudulentas.", "The site serves informational and ministry purposes. Schedules, events and content may change. Do not use the site to send abusive messages or fraudulent requests."], ["Donaciones y eventos", "Donations and events", "Las donaciones son voluntarias. Los pagos de inscripción son distintos de las donaciones; consulte las condiciones del evento y comuníquese con sus responsables para aclarar cancelaciones o reembolsos antes del pago. Los pagos externos están sujetos a las condiciones del proveedor.", "Donations are voluntary. Event registration fees are separate from donations; check event terms and contact organizers about cancellations or refunds before paying. External payments are subject to the provider’s terms."], ["Contenido y enlaces", "Content and external links", "Los enlaces externos se rigen por las condiciones de sus proveedores. Las transmisiones, imágenes y materiales pueden estar protegidos por derechos de autor. Solicite permiso antes de reutilizar contenidos que no le pertenezcan.", "External links are governed by their providers’ terms. Streams, images and materials may be copyright protected. Obtain permission before reusing material you do not own."], ["Emergencias", "Emergencies", "Los formularios no son un servicio de atención inmediata. En una emergencia llame a los servicios de emergencia correspondientes.", "Forms are not an emergency response service. In an emergency, contact the appropriate emergency services."]]], "storage": ["Cookies, ubicación y almacenamiento", "Cookies, location and storage", [["Preferencias del dispositivo", "Device preferences", "El sitio utiliza almacenamiento del navegador para recordar idioma, estado de sesión, activación de notificaciones y pronóstico reciente. Los servicios externos pueden utilizar cookies u otras tecnologías según sus políticas. Puede borrar los datos del sitio desde su navegador; esto puede cerrar sesiones y borrar preferencias.", "The site uses browser storage for language, session state, notification activation and recent weather. External services may use cookies or other technologies under their own policies. You can clear website data in your browser; this may sign you out and erase preferences."], ["Ubicación", "Location", "La búsqueda de grupos utiliza ciudad o código postal. OpenStreetMap Nominatim recibe esa consulta; no indique su domicilio particular. El clima muestra Kansas City por defecto. Si selecciona usar ubicación aproximada, se solicita permiso del dispositivo y se comparten coordenadas redondeadas con Open-Meteo y Nominatim para clima y localidad. Puede revocar el permiso desde su navegador.", "Group search uses a city or ZIP code. OpenStreetMap Nominatim receives that query; do not enter your private home address. Weather defaults to Kansas City. If you choose approximate location, your device permission is requested and rounded coordinates are sent to Open-Meteo and Nominatim for weather and locality. You can revoke permission through your browser."]]], "images": ["Imágenes y protección de menores", "Images and child privacy", [["Fotografías y grabaciones", "Photographs and recordings", "Los servicios y actividades pueden incluir fotografías y transmisiones. Comuníquese con la iglesia si tiene una inquietud sobre su imagen o quiere solicitar el retiro de un contenido. No publique ni reutilice imágenes de menores sin la autorización correspondiente.", "Services and activities may include photography and streaming. Contact the church with concerns about your image or to request removal of content. Do not publish or reuse images of children without appropriate authorization."], ["Registros de niños y VBS", "Children’s registration and VBS", "El padre, madre o tutor debe revisar y completar las autorizaciones específicas del evento, incluidas las de fotografías y videos. Las autorizaciones para identificación privada y publicación de imágenes deben tratarse por separado.", "A parent or guardian should review and complete activity-specific permissions, including photo and video permission. Permission for private identification and permission for publication should be treated separately."]]]};
+
+let ravLegalReturn=null;
 function openLegal(type){
- const privacy=`<h2>Aviso de Privacidad / Privacy Notice</h2><h3>Español</h3><p>Iglesia Apostólica Ríos de Agua Viva utiliza la información que usted proporciona voluntariamente mediante formularios, Tarjeta de Conexión, peticiones de oración y herramientas para localizar Grupos de Vida únicamente para fines ministeriales, de comunicación y administrativos relacionados con la iglesia.</p><h3>Confidencialidad de la información</h3><p>Toda información proporcionada a través de este sitio web será tratada con respeto, responsabilidad y confidencialidad. Iglesia Apostólica Ríos de Agua Viva es una organización religiosa sin fines de lucro. La información recopilada mediante nuestros formularios será utilizada únicamente para los propósitos relacionados con el ministerio, la comunicación, la atención pastoral, las peticiones de oración, registros de eventos y demás actividades de la iglesia.</p><p>No vendemos, alquilamos ni comercializamos la información personal proporcionada por nuestros miembros, visitantes o usuarios. El acceso a esta información estará limitado al personal y liderazgo autorizado de la iglesia cuando sea necesario para atender la solicitud o propósito para el cual fue proporcionada.</p><p>Algunos servicios de terceros utilizados por este sitio, como mapas, formularios, plataformas de transmisión, redes sociales y servicios de donación, pueden procesar información de acuerdo con sus propias políticas de privacidad.</p><p>La información de ubicación o dirección introducida para encontrar un Grupo de Vida se utiliza para ayudar a calcular o mostrar opciones cercanas. Para preguntas sobre su información, comuníquese directamente con Ríos de Agua Viva.</p><h3>English</h3><p>Iglesia Apostólica Ríos de Agua Viva uses information you voluntarily provide through forms, the Connection Card, prayer requests, and tools used to locate Life Groups only for church ministry, communication, and administrative purposes.</p><h3>Confidentiality of Information</h3><p>All information provided through this website will be treated with respect, responsibility, and confidentiality. Iglesia Apostólica Ríos de Agua Viva is a nonprofit religious organization. Information collected through our forms will be used solely for purposes related to ministry, communication, pastoral care, prayer requests, event registrations, and other church activities.</p><p>We do not sell, rent, or commercially distribute personal information provided by our members, visitors, or users. Access to this information will be limited to authorized church staff and leadership when necessary to address the request or purpose for which the information was provided.</p><p>Third-party services used by this site, including maps, forms, streaming platforms, social networks, and donation services, may process information according to their own privacy policies.</p><p>Location or address information entered to find a Life Group is used to help calculate or display nearby options. For questions about your information, please contact Ríos de Agua Viva directly.</p>`;
- const legal=`<h2>Aviso Legal / Disclaimer</h2><h3>Español</h3><p>Este sitio tiene propósitos informativos y ministeriales. Los horarios de servicios, eventos, actividades y otra información pueden cambiar sin previo aviso.</p><p>Los enlaces a mapas, redes sociales, plataformas de transmisión, donaciones y otros servicios externos son operados por terceros y están sujetos a sus propios términos y políticas. Las transmisiones y el contenido multimedia pueden estar sujetos a disponibilidad, derechos de autor y limitaciones de las plataformas.</p><p>Las donaciones y contribuciones se realizan voluntariamente mediante los servicios indicados en el sitio.</p><h3>English</h3><p>This website is provided for informational and ministry purposes. Service times, events, activities, and other information may change without notice.</p><p>Links to maps, social networks, streaming platforms, donations, and other external services are operated by third parties and are subject to their own terms and policies. Livestreams and multimedia content may be subject to availability, copyright, and platform limitations.</p><p>Donations and contributions are made voluntarily through the services identified on this website.</p>`;
- document.getElementById("legalContent").innerHTML=type==="privacy"?privacy:legal;document.getElementById("legalModal").classList.add("open");
+  const entry=RAV_LEGAL_V3[type]||RAV_LEGAL_V3.privacy, en=(window.ravSiteLanguage||document.documentElement.lang)==='en';
+  const modal=document.getElementById('legalModal'), content=document.getElementById('legalContent');
+  ravLegalReturn=document.activeElement;
+  content.replaceChildren();
+  const title=document.createElement('h2');title.id='ravLegalTitle';title.textContent=entry[en?1:0];content.append(title);
+  const date=document.createElement('p');date.textContent=en?'Updated January 1, 2027':'Actualizado el 1 de enero de 2027';content.append(date);
+  entry[2].forEach(section=>{
+    const h=document.createElement('h3'),p=document.createElement('p');h.textContent=section[en?1:0];p.textContent=section[en?3:2];content.append(h,p);
+  });
+  modal.setAttribute('aria-labelledby','ravLegalTitle');modal.classList.add('open');
+  const close=modal.querySelector('button');close.setAttribute('aria-label',en?'Close':'Cerrar');close.focus();
 }
-function closeLegal(){document.getElementById("legalModal").classList.remove("open");}
+function closeLegal(){
+  const modal=document.getElementById('legalModal');
+  if(!modal.classList.contains('open'))return;
+  modal.classList.remove('open');if(ravLegalReturn&&ravLegalReturn.isConnected)ravLegalReturn.focus();
+}
+function ravPrivacyNotice(en,kind){
+  const text=kind==='event'?(en?'Your registration details will be used to organize the event and contact the responsible person. Only register other people with their permission. Payment is handled separately. Contact the organizers about cancellation or refunds.':'Tus datos de registro se usan para organizar el evento y contactar al responsable. Registra a otras personas solo con su autorización. El pago se realiza por separado. Consulta al organizador sobre cancelaciones o reembolsos.'):
+    kind==='leader'?(en?'Your details will be used to respond to your request and shared with the responsible ministry personnel. Avoid unnecessary sensitive information.':'Tus datos se utilizarán para responder a tu solicitud y se compartirán con el personal responsable del ministerio. Evita información sensible innecesaria.'):
+    (en?'Your information will be used to respond to your request and contact you when necessary. Avoid unnecessary medical, financial or identification details.':'Tus datos se utilizarán para atender tu solicitud y contactarte cuando sea necesario. Evita datos médicos, financieros o de identificación innecesarios.');
+  return '<div class="rav-privacy-note" role="note">'+text+' <button type="button" onclick="openLegal(\'privacy\')">'+(en?'Privacy policy':'Política de privacidad')+'</button></div>';
+}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLegal();closeEventModal();closeNewVisitor();}});
 </script>
 
@@ -6140,6 +6179,7 @@ function renderEventRegistration(){
         <a href="${cfg.venmoUrl}" onclick="return openRavVenmo(event, this.href);" style="display:inline-block;margin-top:10px;font-weight:900;color:#063f92">${es?'Abrir Venmo':'Open Venmo'}</a>
       </div>
       <div class="reg-summary" id="registrationSummary"></div>
+      ${ravPrivacyNotice(!es,'event')}
       <div style="margin-top:14px">
         <button class="rav-submit" type="submit">${es?'ENVIAR REGISTRO':'SUBMIT REGISTRATION'}</button>
         <div class="rav-status" aria-live="polite"></div>
@@ -6332,6 +6372,37 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 <script id="rav-form-script">
 const RAV_FORM_URL = "https://script.google.com/macros/s/AKfycby2cKVztUAU8ET7OqK_tUyfrDC1jjS6RwGh35tTSjCHKkfM7VCNnets3NvQqt624pvc/exec";
+
+let ravPublicBridgeV3=null;
+function ravPublicRpcV3(payload){
+  if(!ravPublicBridgeV3){
+    const nonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+    const iframe=document.createElement('iframe');iframe.hidden=true;iframe.title='RAV public form connection';
+    const state={iframe,nonce,pending:new Map(),source:null,origin:null};ravPublicBridgeV3=state;
+    state.ready=new Promise((resolve,reject)=>{
+      function cleanup(){window.removeEventListener('message',state.listener);iframe.remove();if(ravPublicBridgeV3===state)ravPublicBridgeV3=null;}
+      const timeout=setTimeout(()=>{cleanup();reject(new Error('connection-unavailable'));},20000);
+      state.listener=e=>{
+        const d=e.data;if(!d||d.channel!=='rav-public-form-v3'||d.nonce!==nonce)return;
+        let origin;try{origin=new URL(e.origin);}catch(_){return;}
+        if(origin.protocol!=='https:'||!(origin.hostname==='script.google.com'||origin.hostname.endsWith('.googleusercontent.com')))return;
+        if(d.type==='ready'&&!state.source){state.source=e.source;state.origin=e.origin;clearTimeout(timeout);resolve(state);return;}
+        if(e.source!==state.source||e.origin!==state.origin||d.type!=='result')return;
+        const p=state.pending.get(d.requestId);if(!p)return;clearTimeout(p.timer);state.pending.delete(d.requestId);p.resolve({success:d.success===true});
+      };
+      window.addEventListener('message',state.listener);
+      iframe.src=RAV_FORM_URL+'?ravFormBridge=3&nonce='+nonce+'&origin='+encodeURIComponent(location.origin);
+      document.body.appendChild(iframe);
+    });
+  }
+  return ravPublicBridgeV3.ready.then(state=>new Promise((resolve,reject)=>{
+    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+    const timer=setTimeout(()=>{state.pending.delete(requestId);reject(new Error('confirmation-timeout'));},60000);
+    state.pending.set(requestId,{resolve,reject,timer});
+    state.source.postMessage({channel:'rav-public-form-v3',nonce:state.nonce,type:'submit',requestId,payload},state.origin);
+  }));
+}
+
 let ravFormType = "";
 function openFormChooser(tipo){ravFormType=tipo;document.getElementById('ravFormModal').classList.add('open');showRavForm(window.ravSiteLanguage||'es');}
 function closeRavForm(){document.getElementById('ravFormModal').classList.remove('open');}
@@ -6375,11 +6446,12 @@ function showRavForm(lang){
       <h2>${x.title}</h2>
       <form class="rav-form" onsubmit="submitRavForm(event,'${lang}')">
         <div class="rav-grid">
-          <input class="rav-full" name="nombre" placeholder="${x.first} *" required>
-          <input type="tel" name="telefono" placeholder="${x.phone}">
-          <input type="email" name="email" placeholder="${x.email}">
-          <textarea class="rav-full" name="mensaje" placeholder="${x.msg} *" required></textarea>
+          <input class="rav-full" name="nombre" placeholder="${x.first} *" aria-label="${x.first} *" required maxlength="120">
+          <input type="tel" name="telefono" placeholder="${x.phone}" aria-label="${x.phone}" maxlength="60">
+          <input type="email" name="email" placeholder="${x.email}" aria-label="${x.email}" maxlength="254">
+          <textarea class="rav-full" name="mensaje" placeholder="${x.msg} *" aria-label="${x.msg} *" required maxlength="4000"></textarea>
           <div class="rav-full" style="font-size:.84rem;color:#687d87;line-height:1.45">${x.contactRequired}</div>
+          ${ravPrivacyNotice(!es,'general')}
           <div class="rav-full">
             <button class="rav-submit" type="submit">${x.send}</button>
             <div class="rav-status" aria-live="polite"></div>
@@ -6393,17 +6465,18 @@ function showRavForm(lang){
     <h2>${x.title}</h2>
     <form class="rav-form" onsubmit="submitRavForm(event,'${lang}')">
       <div class="rav-grid">
-        <input name="nombre" placeholder="${x.first}" required>
-        <input name="apellido" placeholder="${x.last}" required>
-        <input class="rav-full" type="email" name="email" placeholder="${x.email}">
-        <input name="telefono" type="tel" placeholder="${x.phone}">
-        <input class="rav-full" name="direccion" placeholder="${x.address}">
+        <input name="nombre" placeholder="${x.first}" aria-label="${x.first}" required maxlength="120">
+        <input name="apellido" placeholder="${x.last}" aria-label="${x.last}" required maxlength="120">
+        <input class="rav-full" type="email" name="email" placeholder="${x.email}" aria-label="${x.email}" maxlength="254">
+        <input name="telefono" type="tel" placeholder="${x.phone}" aria-label="${x.phone}" maxlength="60">
+        <input class="rav-full" name="direccion" placeholder="${x.address}" aria-label="${x.address}" maxlength="240">
         <div class="rav-full rav-contact">
           <strong>${x.contact}</strong><br>
           <label><input type="radio" name="contacto" value="Email"> Email</label>
           <label><input type="radio" name="contacto" value="Phone"> ${x.phone}</label>
         </div>
-        <textarea class="rav-full" name="mensaje" placeholder="${x.msg}" required></textarea>
+        <textarea class="rav-full" name="mensaje" aria-label="${x.msg}" placeholder="${x.msg}" maxlength="4000" required></textarea>
+        ${ravPrivacyNotice(!es,'general')}
         <div class="rav-full">
           <button class="rav-submit" type="submit">${x.send}</button>
           <div class="rav-status" aria-live="polite"></div>
@@ -6431,7 +6504,7 @@ async function submitRavForm(e,lang){
 
   const payload={
     tipo:ravFormType,
-    idioma:lang==='es'?'Español':'English',
+    idioma:lang==='es'?'español':'english',
     nombre:fd.get('nombre')||'',
     apellido:fd.get('apellido')||'',
     email:email,
@@ -6447,12 +6520,8 @@ async function submitRavForm(e,lang){
   status.textContent='';
 
   try{
-    await fetch(RAV_FORM_URL,{
-      method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify(payload)
-    });
+    const receipt=await ravPublicRpcV3(payload);
+    if(!receipt.success){status.textContent=lang==='es'?'El servidor no confirmó el guardado. Revisa tus datos o contacta a la iglesia antes de repetir el envío.':'The server did not confirm saving. Check your details or contact the church before resubmitting.';return;}
     form.reset();
     status.textContent=contact
       ?(lang==='es'
@@ -6463,8 +6532,8 @@ async function submitRavForm(e,lang){
         :'Thank you. We received your information.');
   }catch(err){
     status.textContent=lang==='es'
-      ?'No se pudo enviar. Inténtalo nuevamente.'
-      :'Unable to send. Please try again.';
+      ?'No pudimos confirmar la recepción. Conserva tus datos y contacta a RAV antes de repetir el envío.'
+      :'We could not confirm receipt. Keep your details and contact RAV before resubmitting.';
   }finally{
     btn.disabled=false;
     btn.textContent=original;
@@ -6583,7 +6652,12 @@ function setSiteLanguage(lang){
   window.ravSiteLanguage=lang; localStorage.setItem('ravLanguage',lang); document.documentElement.lang=lang;
   ravTranslateTextNodes(lang);
   updateDesktopLiveHeading();
-  const input=document.getElementById('addressInput'); if(input) input.placeholder=lang==='en'?'Ex. 4000 Victory Dr, Kansas City, KS 66102':'Ej. 4000 Victory Dr, Kansas City, KS 66102';
+  document.querySelectorAll('[data-rav-legal]').forEach(el=>{const k=el.dataset.ravLegal;el.textContent=({privacy:['Política de privacidad','Privacy policy'],legal:['Aviso legal y condiciones','Disclaimer & terms'],storage:['Cookies y ubicación','Cookies & location'],images:['Imágenes y menores','Images & child privacy']})[k][lang==='en'?1:0];});
+  const input=document.getElementById('addressInput'); if(input) input.placeholder=lang==='en'?'E.g. 66102 or Kansas City, KS':'Ej. 66102 o Kansas City, KS';
+  const finder=document.getElementById('ravFinderPrivacy');if(finder)finder.textContent=lang==='en'?'Use a ZIP code or city and state, not a private address. The query is sent to OpenStreetMap Nominatim. Distances are approximate.':'Usa un código postal o ciudad y estado, no un domicilio particular. La consulta se envía a OpenStreetMap Nominatim. Las distancias son aproximadas.';
+  const label=document.querySelector('label[for="addressInput"]');if(label)label.textContent=lang==='en'?'ZIP code or city and state':'Código postal o ciudad y estado';
+  const desc=document.querySelector('.finder-description');if(desc)desc.textContent=lang==='en'?'Enter a ZIP code or city to see nearby Life Groups.':'Introduce un código postal o ciudad para ver los Grupos de Vida cercanos.';
+  const yp=document.getElementById('ravCopyrightYear');if(yp)yp.textContent=new Date().getFullYear();
   document.getElementById('langEs')?.classList.toggle('active',lang==='es'); document.getElementById('langEn')?.classList.toggle('active',lang==='en');
   const galleryButton=document.getElementById('galleryButton'); if(galleryButton) galleryButton.href='https://riosdeaguavivaks.github.io/Galeria-Rav/?lang='+lang;
   if(typeof updateRegistrationButton==='function') updateRegistrationButton();
@@ -6751,11 +6825,12 @@ document.addEventListener('DOMContentLoaded', function () {
     <h2 id="ravCellContactTitle">Contactar líder</h2>
     <p class="rav-cell-sub" id="ravCellContactSub">Tu información será enviada de forma privada al líder de este Grupo de Vida.</p>
     <form class="rav-cell-form" id="ravCellContactForm" onsubmit="submitCellLeaderContact(event)">
-      <input class="rav-cell-full" name="nombre" id="ravCellName" placeholder="Nombre completo *" required>
-      <input type="tel" name="telefono" id="ravCellPhone" placeholder="Teléfono">
-      <input type="email" name="email" id="ravCellEmail" placeholder="Correo electrónico">
-      <textarea class="rav-cell-full" name="mensaje" id="ravCellMessage" placeholder="¿En qué podemos ayudarte? *" required></textarea>
+      <input class="rav-cell-full" name="nombre" id="ravCellName" placeholder="Nombre completo *" aria-label="Nombre completo *" required maxlength="120">
+      <input type="tel" name="telefono" id="ravCellPhone" placeholder="Teléfono" aria-label="Teléfono" maxlength="60">
+      <input type="email" name="email" id="ravCellEmail" placeholder="Correo electrónico" aria-label="Correo electrónico" maxlength="254">
+      <textarea class="rav-cell-full" name="mensaje" id="ravCellMessage" placeholder="¿En qué podemos ayudarte? *" aria-label="¿En qué podemos ayudarte? *" required maxlength="4000"></textarea>
       <input type="hidden" name="celula" id="ravCellNumber">
+      <div class="rav-cell-full" id="ravCellPrivacy"></div>
       <button class="rav-cell-submit" id="ravCellSubmit" type="submit">ENVIAR AL LÍDER</button>
       <div class="rav-cell-status" id="ravCellStatus" aria-live="polite"></div>
     </form>
@@ -6803,11 +6878,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('ravCellNumber').value=cell;
     const en=lang()==='en';
     document.getElementById('ravCellContactTitle').textContent=en?'Contact Life Group leader':'Contactar líder';
+    document.getElementById('ravCellPrivacy').innerHTML=ravPrivacyNotice(en,'leader');
     document.getElementById('ravCellContactSub').textContent=en?`Your information will be sent privately to the leader of Life Group #${cell}.`:`Tu información será enviada de forma privada al líder de la Célula #${cell}.`;
     document.getElementById('ravCellName').placeholder=en?'Full name *':'Nombre completo *';
     document.getElementById('ravCellPhone').placeholder=en?'Phone':'Teléfono';
     document.getElementById('ravCellEmail').placeholder=en?'Email':'Correo electrónico';
     document.getElementById('ravCellMessage').placeholder=en?'How can we help you? *':'¿En qué podemos ayudarte? *';
+    ['ravCellName','ravCellPhone','ravCellEmail','ravCellMessage'].forEach(id=>{const el=document.getElementById(id);el.setAttribute('aria-label',el.placeholder);});
     document.getElementById('ravCellSubmit').textContent=en?'SEND TO LEADER':'ENVIAR AL LÍDER';
     document.getElementById('ravCellStatus').textContent='';
     const m=document.getElementById('ravCellContactModal');m.classList.add('open');m.setAttribute('aria-hidden','false');
@@ -6821,10 +6898,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const payload={tipo:'contactar_lider',idioma:en?'english':'español',celula:String(fd.get('celula')||''),nombre:(fd.get('nombre')||'').trim(),apellido:'',email:email,telefono:phone,direccion:'',contacto:phone?'Phone':'Email',mensaje:(fd.get('mensaje')||'').trim()};
     const old=btn.textContent;btn.disabled=true;btn.textContent=en?'Sending...':'Enviando...';status.textContent='';
     try{
-      await fetch(FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      const receipt=await ravPublicRpcV3(payload);
+      if(!receipt.success){status.textContent=en?'The server did not confirm saving. Contact RAV before resubmitting.':'El servidor no confirmó el guardado. Contacta a RAV antes de repetir el envío.';return;}
       form.reset();
       status.textContent=en?'Thank you. Your message was sent privately to the Life Group leader.':'Gracias. Tu mensaje fue enviado de forma privada al líder del Grupo de Vida.';
-    }catch(err){status.textContent=en?'Unable to send. Please try again.':'No se pudo enviar. Inténtalo nuevamente.';}
+    }catch(err){status.textContent=en?'We could not confirm receipt. Contact RAV before resubmitting.':'No pudimos confirmar la recepción. Contacta a RAV antes de repetir el envío.';}
     finally{btn.disabled=false;btn.textContent=old;}
   };
 
@@ -7742,7 +7820,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const en=isEnglish(),locale=en?'en-US':'es-US',now=new Date();
     if($('ravLocalDate'))$('ravLocalDate').textContent='📅 '+new Intl.DateTimeFormat(locale,{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(now);
     if($('ravLocalTime'))$('ravLocalTime').textContent='🕒 '+new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'2-digit'}).format(now);
-    if($('ravLocateButton')){$('ravLocateButton').title=en?'Use my location':'Usar mi ubicación';$('ravLocateButton').setAttribute('aria-label',$('ravLocateButton').title);}
+    if($('ravLocateButton')){$('ravLocateButton').title=en?'Use approximate location':'Usar ubicación aproximada';$('ravLocateButton').setAttribute('aria-label',$('ravLocateButton').title);}
     showWeather();
   }
   function scheduleRetry(){
@@ -7801,7 +7879,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function requestLocation(){
     if(!navigator.geolocation)return;
     navigator.geolocation.getCurrentPosition(function(p){
-      position={latitude:p.coords.latitude,longitude:p.coords.longitude};
+      position={latitude:Number(p.coords.latitude.toFixed(2)),longitude:Number(p.coords.longitude.toFixed(2))};
       lastWeather=null;lastChances=null;updatedAt=0;
       restore();showWeather();
       if($('ravLocalPlace'))$('ravLocalPlace').textContent=isEnglish()?'📍 Current location':'📍 Ubicación actual';
@@ -7813,7 +7891,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('DOMContentLoaded',function(){
     restore();clock();weather();setInterval(clock,15000);setInterval(weather,900000);
     $('ravLocateButton')?.addEventListener('click',requestLocation);
-    requestLocation();
+    // Location only requested from the visitor's button.
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-updatedAt>900000)weather();});
     window.addEventListener('online',weather);
   });
