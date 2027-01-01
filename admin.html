@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://kwpyoewmfbvrrbgwivmr.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Registro privado | RAV VBS 2027</title>
+<link rel="stylesheet" href="admin.css?v=20261227-delete-v1">
+<link rel="stylesheet" href="gafetes-admin.css?v=20261227-delete-v1">
+<script src="config.js" defer></script>
+<script src="qr.js" defer></script>
+<script src="admin.js?v=20270101-security" defer></script>
+<script src="gafetes-pdf.js?v=20261227-delete-v1" defer></script>
+<script src="gafetes-admin.js?v=20261227-delete-v1" defer></script>
+</head>
+<body>
+<header><a href="index.html">Ríos de Agua Viva</a><span>VBS 2027</span></header>
+<main>
+<h1>Registros de VBS</h1>
+<p id="status" role="status" aria-live="polite"></p>
+<form id="login" method="post">
+  <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+  <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Iniciar sesión</button>
+</form>
+<div id="panel" hidden>
+  <div class="toolbar">
+    <button id="showMenu" type="button" hidden>Volver al menú</button>
+    <button id="logout" type="button">Cerrar sesión</button>
+  </div>
+  <section id="workMenu" aria-labelledby="workMenuTitle">
+    <h2 id="workMenuTitle">¿Cómo quieres trabajar?</h2>
+    <div class="work-options">
+      <button type="button" data-mode="entry">Registrar entrada</button>
+      <button type="button" data-mode="exit">Registrar salida</button>
+      <button type="button" data-mode="record">Abrir hoja de registración con QR</button>
+      <button type="button" data-mode="search">Buscar / Imprimir gafetes / Eliminar registros</button>
+    </div>
+  </section>
+  <section class="scanner" aria-labelledby="scannerTitle" hidden>
+    <h2 id="scannerTitle">Escáner de gafetes</h2>
+    <form id="scanForm">
+      <label>Código del gafete
+        <input id="scanCode" autocomplete="off" autocapitalize="off" spellcheck="false"
+          maxlength="64" placeholder="Escanea el QR" required>
+      </label>
+      <button id="scanSubmit" type="submit">Procesar</button>
+    </form>
+    <p id="scanResult" role="status"></p>
+    <p id="scanAlert" role="alert" hidden></p>
+  </section>
+  <section id="recordsView" hidden>
+  <form id="search">
+    <label>Nombre del niño <input name="name" type="search" maxlength="150"></label>
+    <button type="submit">Buscar</button>
+  </form>
+  <div class="batch-tools">
+    <h3>Imprimir gafetes</h3>
+    <p>Selecciona los niños, incluso en varias páginas.</p>
+    <div class="toolbar batch-actions">
+      <button type="button" id="selectBatchPage">Seleccionar página</button>
+      <button type="button" id="clearBatch">Quitar selección</button>
+      <label>Gafetes por hoja Carta
+        <select id="batchCapacity"><option value="9">9 (3 × 3)</option><option value="6">6 (3 × 2, margen amplio)</option></select>
+      </label>
+      <button type="button" id="previewBatch" disabled>Preparar gafetes (0)</button>
+    </div>
+    <p id="batchSelectionStatus" role="status" aria-live="polite"></p>
+  </div>
+  <div id="results"></div>
+  <nav id="pages" aria-label="Páginas de registros">
+    <button id="prev" type="button">Anterior</button>
+    <span id="page"></span>
+    <button id="next" type="button">Siguiente</button>
+  </nav>
+  </section>
+</div>
+<section id="detail" hidden tabindex="-1">
+  <div class="toolbar">
+    <button id="closeDetail" type="button">Cerrar formulario</button>
+    <button id="print" type="button">Imprimir o guardar como PDF</button>
+    <button id="printSingleBadge" type="button">Imprimir gafete</button>
+    <button id="deleteRegistration" class="danger-action" type="button" disabled>Eliminar registración</button>
+  </div>
+  <p id="deleteStatus" role="alert" aria-live="assertive"></p>
+  <div id="record"></div>
+</section>
+<section id="batchPrint" hidden tabindex="-1">
+  <div class="batch-preview-toolbar">
+    <h2>Vista previa de gafetes</h2>
+    <p id="batchSummary"></p>
+    <p>Papel Carta (Letter), escala 100%, doble cara por borde largo, sin encabezados ni pies de página. Haz primero una prueba en papel normal.</p>
+    <div class="toolbar">
+      <button id="downloadBadgePDF" type="button" disabled>Descargar PDF a doble cara</button>
+      <button id="printBatch" type="button" disabled>Imprimir frente y reverso</button>
+      <span id="pdfStatus" role="status"></span>
+      <button id="closeBatch" type="button">Cerrar vista previa</button>
+    </div>
+  </div>
+  <div id="batchSheets"></div>
+</section>
+</main>
+</body>
+</html>
