@@ -238,6 +238,7 @@ pre{
 
     <button
       type="button"
+      id="ravEventsLoginButton"
       onclick="ravLogin()"
     >
       ENTRAR
@@ -262,6 +263,7 @@ pre{
 <h1>
   RAV · Administrador de Eventos
 </h1>
+<button type="button" onclick="ravLockEvents()" style="background:#24364b;color:white;margin-bottom:12px">CERRAR SESIÓN / SIGN OUT</button>
 
 <p class="note">
 <strong>Cómo funciona:</strong>
@@ -423,6 +425,7 @@ function render(){
 let editingIndex=-1;
 
 function editarEvento(index){
+  if(ravEventSaving)return;
   const evento=events[index];
   if(!evento) return;
 
@@ -443,6 +446,7 @@ function editarEvento(index){
 }
 
 function eliminarEvento(index){
+  if(ravEventSaving)return;
 
   const evento=events[index];
   if(!evento) return;
@@ -575,61 +579,33 @@ function esperar(ms){
   return new Promise(resolve=>setTimeout(resolve,ms));
 }
 
-function obtenerUltimoFlyer(nombreEsperado){
-  return new Promise((resolve,reject)=>{
-    const callbackName="ravFlyerCallback_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-    const script=document.createElement("script");
-    const timeout=setTimeout(()=>{
-      cleanup();
-      reject(new Error("No se recibió confirmación del flyer."));
-    },15000);
-
-    function cleanup(){
-      clearTimeout(timeout);
-      if(script.parentNode) script.parentNode.removeChild(script);
-      try{ delete window[callbackName]; }catch(error){ window[callbackName]=undefined; }
-    }
-
-    window[callbackName]=function(resultado){
-      cleanup();
-
-      if(resultado && resultado.ok && resultado.url && resultado.fileId){
-        if(nombreEsperado && resultado.nombre && resultado.nombre!==nombreEsperado){
-          reject(new Error("La confirmación recibida corresponde a otro flyer."));
-          return;
-        }
-        resolve(resultado);
-        return;
-      }
-
-      reject(new Error(
-        resultado && resultado.error
-          ? resultado.error
-          : "No se pudo confirmar el flyer."
-      ));
-    };
-
-    const params=new URLSearchParams({
-      accion:"ultimoFlyer",
-      callback:callbackName,
-      _:Date.now().toString()
+async function ravEventRequest(payload, authenticate=true){
+  if(authenticate && !ravAdminToken) throw new Error("Inicia sesión nuevamente.");
+  const body=authenticate?{...payload,adminToken:ravAdminToken}:payload;
+  let response;
+  try{
+    response=await fetch(RAV_EVENT_NOTIFICATION_URL,{
+      method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(body),redirect:"follow"
     });
-
-    script.onerror=function(){
-      cleanup();
-      reject(new Error("No se pudo consultar la confirmación del flyer."));
-    };
-
-    script.src=RAV_EVENT_NOTIFICATION_URL+"?"+params.toString();
-    document.body.appendChild(script);
-  });
+  }catch(e){
+    throw new Error("No se recibió confirmación del servidor. Verifica el resultado antes de repetir la operación.");
+  }
+  let result;
+  try{result=await response.json();}catch(e){throw new Error("Respuesta inválida. Verifica el resultado antes de repetir la operación.");}
+  if(!response.ok||!result.ok){
+    if(authenticate && (result.code==="UNAUTHORIZED" || /no autorizado/i.test(result.error||"")))ravLockEvents(false,"Tu sesión venció. Inicia sesión nuevamente.");
+    throw new Error(result.error||"Operación rechazada.");
+  }
+  return result;
 }
 
 async function subirYConfirmarFlyer(file,lang){
   if(!file) return null;
-  if(!file.type.startsWith("image/")){
-    throw new Error("Selecciona un archivo de imagen.");
+  if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
+    throw new Error("Selecciona una imagen JPG, PNG, WEBP o GIF.");
   }
+  if(file.size>10*1024*1024)throw new Error("La imagen supera 10 MB.");
 
   const imagenBase64=await fileToDataURL(file);
 
@@ -643,26 +619,24 @@ async function subirYConfirmarFlyer(file,lang){
     ? base+"-en"+ext
     : original;
 
-  const nombreSeguro=nombreDestino.replace(/[^a-zA-Z0-9._-]/g,"-");
-
-  await fetch(RAV_EVENT_NOTIFICATION_URL,{
-    method:"POST",
-    mode:"no-cors",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({
-      accion:"subirFlyer",
-      adminToken:ravAdminToken,
-      nombreArchivo:nombreDestino,
-      mimeType:file.type,
-      imagenBase64:imagenBase64
-    })
+  const result=await ravEventRequest({
+    accion:"subirFlyer",
+    nombreArchivo:nombreDestino,
+    mimeType:file.type,
+    imagenBase64:imagenBase64
   });
-
-  await esperar(1200);
-  return await obtenerUltimoFlyer(nombreSeguro);
+  if(!result.url||!result.fileId||result.tipo!=="flyer")throw new Error("No se recibió confirmación del flyer. Revisa Drive antes de repetir la operación.");
+  return result;
 }
 
+let ravEventSaving=false;
 async function addEvent(){
+  if(ravEventSaving)return;
+  ravEventSaving=true;
+  try{await ravAddEventImpl();}finally{ravEventSaving=false;}
+}
+
+async function ravAddEventImpl(){
 
   if(!eventosExistentesCargados){
     alert("Espera: todavía no se han cargado los eventos publicados.");
@@ -756,31 +730,31 @@ async function addEvent(){
 /* =========================================================
    ENVIAR EVENTOS
 ========================================================= */
-function enviarEventos(){
+let ravNotificationBusy=false;
+async function enviarEventos(){
+  if(ravNotificationBusy || ravEventSaving)return;
   if(events.length===0){alert("Primero agrega por lo menos un evento.");return;}
+  if(!confirm("¿Enviar notificación a los suscriptores de eventos?"))return;
   const status=document.getElementById("notificationStatus");
-  status.className="status warning"; status.textContent="🔔 Enviando aviso...";
+  ravNotificationBusy=true;
+  status.className="status warning";status.textContent="🔔 Enviando aviso...";
   const titulo=events.length===1?(events[0].tituloEs||events[0].tituloEn||"Nuevo Evento RAV"):(events.length+" eventos preparados");
-  fetch(RAV_EVENT_NOTIFICATION_URL,{
-    method:"POST",mode:"no-cors",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({accion:"notificacion",adminToken:ravAdminToken,titulo})
-  }).then(()=>{
+  try{
+    await ravEventRequest({accion:"notificacion",titulo});
     status.className="status ok";
-    status.textContent="✅ Eventos enviados. Se notificó que hay eventos preparados.";
-  }).catch(error=>{
-    console.error("RAV Notification:",error);
+    status.textContent="✅ OneSignal aceptó la notificación.";
+  }catch(e){
     status.className="status warning";
-    status.textContent="⚠️ No se pudo enviar la notificación. Intenta nuevamente.";
-  });
+    status.textContent="⚠️ "+e.message;
+  }finally{ravNotificationBusy=false;}
 }
-
 
 /* =========================================================
    LIMPIAR
 ========================================================= */
 
 function clearEvents(){
+  if(ravEventSaving)return;
 
   if(
     confirm(
@@ -811,6 +785,7 @@ function clearEvents(){
 ========================================================= */
 
 function downloadJSON(){
+  if(ravEventSaving){alert("Espera a que termine la subida.");return;}
 
   if(!eventosExistentesCargados){
     alert("No se puede descargar eventos.json porque los eventos publicados no se cargaron.");
@@ -871,91 +846,67 @@ cargarEventosExistentes();
    LOGIN ADMINISTRADOR
 ========================================================= */
 
-const RAV_ADMIN_HASH =
-"e48aef90727fc8eb772cf89b590d8fe7cbb98a4b4fcc2ce55da78f0ffc915a8c";
-
-
-async function ravSha256(text){
-
-  const data =
-    new TextEncoder()
-      .encode(text);
-
-
-  const digest =
-    await crypto.subtle.digest(
-      "SHA-256",
-      data
-    );
-
-
-  return Array
-    .from(
-      new Uint8Array(
-        digest
-      )
-    )
-    .map(
-      b =>
-        b
-          .toString(16)
-          .padStart(2,"0")
-    )
-    .join("");
-
-}
-
-
-
 const RAV_ADMIN_IDLE=5*60*1000;
 let ravIdleTimer=null;
+let ravLoginBusy=false;
 
 function ravSessionValid(){
   const last=Number(sessionStorage.getItem("ravAdminLastActivity")||0);
-  return sessionStorage.getItem("ravAdminUnlocked")==="1" &&
-    !!sessionStorage.getItem("ravAdminToken") &&
-    last && (Date.now()-last)<=RAV_ADMIN_IDLE;
+  return !!ravAdminToken && sessionStorage.getItem("ravAdminUnlocked")==="1" &&
+    last && Date.now()-last<=RAV_ADMIN_IDLE;
 }
-
-function ravLockEvents(){
+function ravLockEvents(revoke=true,message="Sesión cerrada. Introduce tu contraseña."){
+  const old=ravAdminToken;
+  clearTimeout(ravIdleTimer);
   sessionStorage.removeItem("ravAdminUnlocked");
   sessionStorage.removeItem("ravAdminLastActivity");
   sessionStorage.removeItem("ravAdminToken");
   ravAdminToken="";
   document.getElementById("adminContent").style.display="none";
   document.getElementById("loginScreen").style.display="flex";
-  const box=document.querySelector("#loginScreen .login-box");
-  if(box){
-    box.innerHTML=`
-      <h1>🔒 Sesión cerrada</h1>
-      <p>Han pasado 5 minutos sin actividad.</p>
-      <button onclick="location.href='index.html'">VOLVER A ADMINISTRACIÓN RAV</button>`;
-  }
+  document.getElementById("adminPassword").value="";
+  document.getElementById("loginError").textContent=message;
+  if(revoke&&old)ravEventRequest({accion:"adminLogout",adminToken:old},false).catch(()=>{});
 }
-
 function ravTouch(){
   if(!ravSessionValid())return;
   sessionStorage.setItem("ravAdminLastActivity",String(Date.now()));
   clearTimeout(ravIdleTimer);
-  ravIdleTimer=setTimeout(ravLockEvents,RAV_ADMIN_IDLE);
+  ravIdleTimer=setTimeout(()=>ravLockEvents(true,"Han pasado 5 minutos sin actividad."),RAV_ADMIN_IDLE);
 }
-
-["click","keydown","touchstart","input"].forEach(ev=>{
-  document.addEventListener(ev,ravTouch,{passive:true});
-});
-
-function iniciarEventosDesdeSesionRAV(){
-  ravAdminToken=sessionStorage.getItem("ravAdminToken")||"";
-  if(!ravSessionValid()){
-    ravLockEvents();
-    return;
-  }
+["click","keydown","touchstart","input"].forEach(ev=>document.addEventListener(ev,ravTouch,{passive:true}));
+function ravUnlock(token){
+  ravAdminToken=token;
+  sessionStorage.setItem("ravAdminToken",token);
+  sessionStorage.setItem("ravAdminUnlocked","1");
+  sessionStorage.setItem("ravAdminLastActivity",String(Date.now()));
   document.getElementById("loginScreen").style.display="none";
   document.getElementById("adminContent").style.display="block";
+  document.getElementById("loginError").textContent="";
   ravTouch();
 }
-
-iniciarEventosDesdeSesionRAV();
+async function ravLogin(){
+  if(ravLoginBusy)return;
+  const input=document.getElementById("adminPassword"),error=document.getElementById("loginError");
+  const button=document.getElementById("ravEventsLoginButton");
+  if(!input.value)return;
+  ravLoginBusy=true;button.disabled=true;error.textContent="Verificando…";
+  try{
+    const result=await ravEventRequest({accion:"adminLogin",password:input.value},false);
+    if(!result.token)throw new Error("No se recibió sesión válida.");
+    input.value="";ravUnlock(result.token);
+  }catch(e){input.value="";error.textContent=e.message;input.focus();}
+  finally{ravLoginBusy=false;button.disabled=false;}
+}
+document.getElementById("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")ravLogin();});
+async function ravRestoreSession(){
+  if(!ravSessionValid()){ravLockEvents(true,"Introduce tu contraseña.");return;}
+  try{
+    await ravEventRequest({accion:"adminCheck"});
+    ravUnlock(ravAdminToken);
+  }catch(e){ravLockEvents(true,e.message);}
+}
+ravRestoreSession();
 
 </script>
 
